@@ -1,0 +1,931 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#12110f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Next Level">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Scores · Next Level</title>
+<script>try{var t=localStorage.getItem('nl.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+:root{
+  --bg:#12110f;--card:#181b22;--card2:#21252f;--line:#2a2f3a;
+  --text:#eef0f4;--muted:#8b91a1;--g0:#2b303b;--g0t:#7d8496;
+  --amber:#f5a524;--green:#22c55e;--red:#ef4444;--accent:#ff7051;
+  --r:14px;--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);
+  font:15px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-text-size-adjust:100%;overscroll-behavior:none}
+body{min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+.hidden{display:none!important}
+#app{max-width:560px;margin:0 auto;padding:calc(var(--safe-t) + 8px) 8px calc(var(--safe-b) + 128px)}
+
+/* header */
+.hdr{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.gsel{flex:1;min-width:0;appearance:none;-webkit-appearance:none;background:var(--card);border:1px solid var(--line);
+  border-radius:12px;padding:9px 30px 9px 12px;font-weight:700;font-size:17px;
+  background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+  background-position:calc(100% - 17px) 55%,calc(100% - 12px) 55%;background-size:5px 5px;background-repeat:no-repeat}
+.ibtn{text-decoration:none;color:inherit;min-width:44px;height:44px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:20px;display:grid;place-items:center}
+.meta{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);margin:2px 2px 6px}
+.meta b{color:var(--text);font-size:15px}
+.bar{flex:1;height:8px;border-radius:9px;background:var(--g0);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:9px;transition:width .3s}
+.banner{display:flex;align-items:center;gap:8px;background:var(--card2);border:1px dashed var(--line);border-radius:12px;
+  padding:8px 10px;margin-bottom:6px;font-size:13px}
+.banner .sp{flex:1}
+.chip{border-radius:999px;padding:7px 12px;background:var(--accent);color:#fff;font-weight:600;font-size:13px;min-height:34px}
+.chip.ghost{background:var(--card);border:1px solid var(--line);color:var(--text)}
+.chip.danger{background:transparent;border:1px solid var(--red);color:var(--red)}
+
+/* rows */
+.list{display:flex;flex-direction:column;gap:5px}
+.row{display:flex;align-items:center;gap:4px;background:var(--card);border-radius:var(--r);padding:3px 4px 3px 10px;
+  touch-action:pan-y;transition:opacity .2s,transform .2s;position:relative;min-height:52px}
+.row .nm{flex:1;min-width:0;height:46px;display:flex;flex-direction:column;justify-content:center;text-align:left}
+.row .nm span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:650;font-size:15px}
+.row .nm small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted);font-size:11px}
+.crit{width:44px;height:46px;border-radius:11px;background:var(--g0);color:var(--g0t);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;flex:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.row,.crit,.crit *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.lowbtn{font-size:16px}.lowbtn b{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:7px;margin-right:6px}
+.s1dot{background:var(--amber);color:#1b1300}.s0dot{background:var(--g0);color:var(--g0t)}
+.crit .l{font-size:10px;font-weight:700;letter-spacing:.3px;opacity:.85}
+.crit .v{font-size:17px;font-weight:800;line-height:1}
+.crit.s1{background:color-mix(in srgb,var(--amber) 45%,var(--g0));color:#1b1300}
+.crit.s2{background:var(--amber);color:#1b1300}
+.crit.s3{background:color-mix(in srgb,var(--green) 55%,var(--g0));color:#03170a}
+.crit.s4{background:var(--green);color:#03170a}
+.tot{width:42px;flex:none;text-align:center;line-height:1.05}
+.tot b{display:block;font-size:17px}
+.tot small{font-size:14px}
+.row.absent{opacity:.38}
+.row.absent .crit{pointer-events:none;background:var(--g0);color:var(--g0t)}
+.row.absent .tot b{font-size:11px;color:var(--muted);letter-spacing:.5px}
+.row.swiping{transform:translateX(-14px)}
+.row.swiping-r{transform:translateX(14px)}
+.row.late{box-shadow:inset 4px 0 0 var(--amber)}
+.pop{animation:pop .22s ease-out}
+@keyframes pop{0%{transform:scale(1)}45%{transform:scale(1.2)}100%{transform:scale(1)}}
+.quick .crit:not([data-k="P"]){display:none}
+.quick .crit[data-k="P"]{width:120px}
+.legend{display:flex;justify-content:flex-end;gap:4px;padding:0 50px 2px 0;font-size:10px;color:var(--muted)}
+
+/* bottom bars */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(15,17,21,.92);backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding-bottom:var(--safe-b)}
+.dock .in{max-width:560px;margin:0 auto}
+.tools{display:flex;gap:6px;align-items:center;padding:6px 8px 0}
+.seg{display:flex;background:var(--card);border-radius:11px;padding:3px;border:1px solid var(--line)}
+.seg button{flex:1;padding:7px 11px;border-radius:8px;font-size:13px;color:var(--muted);min-height:36px}
+.seg button.on{background:var(--card2);color:var(--text);font-weight:650}
+.tools .sp{flex:1}
+.tgl{padding:8px 12px;border-radius:11px;background:var(--card);border:1px solid var(--line);font-size:13px;min-height:44px}
+.tgl.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:650}
+.tabs{display:flex}
+.tabs button{flex:1;padding:6px 0 7px;color:var(--muted);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:1px;min-height:50px}
+.tabs button i{font-style:normal;font-size:20px;filter:grayscale(1);opacity:.7}
+.tabs button.on{color:var(--text)}
+.tabs button.on i{filter:none;opacity:1}
+
+/* generic cards / forms */
+h2{font-size:20px;margin:6px 4px 10px}
+h3{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:18px 6px 8px}
+.card{background:var(--card);border-radius:var(--r);padding:12px;margin-bottom:8px}
+.item{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:var(--r);padding:10px 12px;margin-bottom:6px;min-height:52px;width:100%;text-align:left}
+.item .sp{flex:1;min-width:0}
+.item .sub{color:var(--muted);font-size:12px}
+.mini{width:60px;height:6px;border-radius:6px;background:var(--g0);overflow:hidden}
+.mini i{display:block;height:100%;background:var(--accent)}
+input[type=text],input[type=date],input[type=number],textarea{width:100%;background:var(--card2);border:1px solid var(--line);
+  border-radius:11px;padding:10px 12px;min-height:44px;outline:none}
+input:focus,textarea:focus{border-color:var(--accent)}
+textarea{min-height:110px;resize:vertical}
+.hstack{display:flex;gap:8px;align-items:center}
+.hstack>*{flex:1}
+.btn{min-height:44px;border-radius:11px;padding:10px 14px;background:var(--accent);color:#fff;font-weight:650;width:100%}
+.btn.ghost{background:var(--card2);color:var(--text);border:1px solid var(--line)}
+.btn.danger{background:transparent;color:var(--red);border:1px solid var(--red)}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.sbtn{min-height:36px;padding:6px 10px;border-radius:9px;background:var(--card2);border:1px solid var(--line);font-size:13px}
+.muted{color:var(--muted)}
+.rank{width:26px;text-align:center;font-weight:800;color:var(--muted)}
+.big{font-size:22px;font-weight:800}
+.empty{text-align:center;color:var(--muted);padding:40px 10px}
+label.f{display:block;font-size:12px;color:var(--muted);margin:10px 2px 4px}
+
+/* sheet */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:50;display:flex;align-items:flex-end;justify-content:center;animation:fade .15s}
+.sheet{width:100%;max-width:560px;background:var(--card);border-radius:20px 20px 0 0;padding:16px 14px calc(var(--safe-b) + 16px);
+  max-height:88vh;overflow:auto;animation:up .2s ease-out}
+.sheet h4{margin:0 0 10px;font-size:18px}
+@keyframes up{from{transform:translateY(40px);opacity:.5}}
+@keyframes fade{from{opacity:0}}
+
+/* summary */
+.sum{background:radial-gradient(120% 80% at 0% 0%,#2a2160 0%,#181b22 55%);border:1px solid #3a3366;border-radius:22px;padding:18px;margin-bottom:12px}
+.sum .t{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+.sum .h{font-size:22px;font-weight:800;margin:2px 0 12px}
+.sum .avg{font-size:46px;font-weight:900;line-height:1}
+.sum .avg small{font-size:18px;color:var(--muted);font-weight:600}
+.sum .pod{display:flex;flex-direction:column;gap:6px;margin:14px 0}
+.sum .pod div{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);border-radius:12px;padding:8px 10px;font-weight:650}
+.sum .pod div span:nth-child(2){flex:1}
+.sum .foot{font-size:13px;color:var(--muted);line-height:1.5}
+
+.toast{position:fixed;left:50%;top:calc(var(--safe-t) + 12px);transform:translateX(-50%);background:var(--card2);border:1px solid var(--line);
+  padding:9px 14px;border-radius:12px;font-size:13px;z-index:60;animation:fade .15s}
+.confetti{position:fixed;width:8px;height:12px;border-radius:2px;z-index:70;pointer-events:none}
+.stabs-w{position:sticky;top:0;z-index:15;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 8px;background:var(--bg);max-width:760px;margin:0 auto}
+.stabs{display:flex}.stabs button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:700}
+.stabs .ic{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<link rel="stylesheet" href="common.css">
+</head>
+<body>
+<div class="stabs-w"><div class="seg stabs" id="stabs" role="tablist"><button data-t="today" role="tab"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5h4l10-10a2.8 2.8 0 0 0-4-4l-10 10z"/><path d="m13.5 7 3.5 3.5"/></svg>Today</button><button data-t="history" role="tab"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3.5"/><path d="M8 3v4M16 3v4M3.5 10.5h17"/></svg>History</button><button data-t="stats" role="tab"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="11" width="4.5" height="9" rx="1"/><rect x="9.75" y="4" width="4.5" height="16" rx="1"/><rect x="15" y="8" width="4.5" height="12" rx="1"/></svg>Stats</button><button data-t="settings" role="tab"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h9M18 7.5h2M4 16.5h3M11 16.5h9"/><circle cx="15.5" cy="7.5" r="2.3"/><circle cx="9" cy="16.5" r="2.3"/></svg>Settings</button></div></div>
+<div id="app"></div>
+<div class="dock"><div class="in">
+  <div class="tools" id="tools">
+    <div class="seg" id="sortSeg"><button data-s="name">Name</button><button data-s="total">Total</button></div>
+    <span class="sp"></span>
+    <button class="tgl" id="quickBtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 5.5 13.5H12l-1 7.5 7.5-10.5H12z"/></svg> Quick mode</button>
+  </div>
+  <nav class="tabs" id="tabs">
+    <a href="index.html#/course" data-t="course"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5h5.5a3 3 0 0 1 3 3v12a2.5 2.5 0 0 0-2.5-2.5h-6z"/><path d="M20.5 5H15a3 3 0 0 0-3 3v12a2.5 2.5 0 0 1 2.5-2.5h6z"/></svg>Course</a>
+    <a href="index.html#/grammar" data-t="grammar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.8 18.5 7.6 5.5h1.3l4.8 13M4.6 14h7.3"/><circle cx="17.6" cy="15.6" r="2.9"/><path d="M20.5 12.2v6.3"/></svg>Grammar</a>
+    <a href="index.html#/toolbox" data-t="tools"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="3.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><path d="M17 13.5v7M13.5 17h7"/></svg>Tools</a>
+    <a href="index.html" data-t="home" class="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9v11h13V9"/><path d="M10 20v-5.5h4V20"/></svg>Home</a>
+    <a href="index.html#/ts" data-t="ts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 3.5h5M10.5 3.5v5.2L5.2 18a1.8 1.8 0 0 0 1.6 2.6h10.4a1.8 1.8 0 0 0 1.6-2.6l-5.3-9.3V3.5"/><path d="M7.6 14.5h8.8"/></svg>Test</a>
+    <a href="scores.html" data-t="scores" class="on" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.3 2.4 2.4 4.7-5"/></svg>Scores</a>
+    <a href="index.html#/more" data-t="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.6 7-5.6s6.2 2 7 5.6"/></svg>Account</a>
+  </nav>
+</div></div>
+
+<script src="common.js"></script>
+<script src="curriculum.js"></script>
+<script src="curriculum2.js"></script>
+<script src="curriculum3.js"></script>
+<script src="curriculum4.js"></script>
+<script src="level.js"></script>
+<script src="profiles.js"></script>
+<script src="vendor/supabase.js"></script>
+<script src="sync.js"></script>
+<script>
+'use strict';
+/* =========================================================
+   DATA LAYER  (single versioned localStorage key)
+   ========================================================= */
+const STORE_KEY = 'classScore';
+const VERSION = 3;
+const STEP = 5, BOX = 20, DAY = 100;   // each box steps 0 → 5 → 10 → 15 → 20; five boxes make a day out of 100
+const CRIT = ['H', 'HA', 'P', 'NT', 'M'];
+const CRIT_NAMES = { H: 'Homework', HA: 'Homework accuracy', P: 'Participation', NT: 'Note taking', M: 'Materials' };
+const DEMO_ID = 'demo-group';
+// v1.33: no Demo Group any more. Old phones lose it on load (see load()).
+
+const uid = () => Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
+const pad = n => String(n).padStart(2, '0');
+const dateStr = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const today = () => dateStr(new Date());
+const parseDate = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const prettyDate = (s, opt) => parseDate(s).toLocaleDateString(undefined, opt || { weekday: 'short', day: 'numeric', month: 'short' });
+
+function blankRecord() { return { H: 0, HA: 0, P: 0, NT: 0, M: 0, absent: false, late: false, note: '' }; }
+function makeGroup(name, names) {
+  return { id: uid(), name, level: (window.LEVEL ? LEVEL.id : '1'), students: names.map(n => ({ id: uid(), name: n, active: true })), sessions: [] };
+}
+function seedData() { return { version: VERSION, settings: { currentGroupId: null }, groups: [] }; }
+// Future schema changes go here: if (data.version === 1) { ...; data.version = 2 }
+function migrate(data) {
+  if (!data || typeof data !== 'object' || !Array.isArray(data.groups)) throw new Error('Not a Class Score backup');
+  data.settings = Object.assign({ currentGroupId: null }, data.settings || {});
+  data.groups.forEach(g => { g.students = g.students || []; g.sessions = g.sessions || []; });
+  NL.migrateScores(data);   // v1/v2 -> v3 (common.js): boxes 0/5/10/15/20, a day out of 100
+  data.version = VERSION;
+  return data;
+}
+function load() {
+  try { const raw = localStorage.getItem(STORE_KEY); if (raw) { const d = migrate(JSON.parse(raw));
+    d.groups = d.groups.filter(g => g.id !== DEMO_ID); if (d.settings.currentGroupId === DEMO_ID) d.settings.currentGroupId = d.groups[0] ? d.groups[0].id : null; return d; } } catch (e) { console.warn(e); loadFailed = true; }
+  return seedData();
+}
+let loadFailed = false;   // saved data that can't be read is never overwritten with an empty start
+let db = load();
+function save() {
+  if (loadFailed) { toast("Scores couldn't load, so nothing was saved. Reload the page."); return; }
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(db)); }
+  catch (e) { toast("Couldn't save. Your phone may be out of storage."); }
+}
+if (!loadFailed) save();
+
+/* =========================================================
+   PURE SCORING FUNCTIONS  (scores are always derived)
+   ========================================================= */
+function scores(rec, s = db.settings) {
+  rec = rec || blankRecord();
+  return { H: rec.H || 0, HA: rec.HA || 0, P: rec.P || 0, NT: rec.NT || 0, M: rec.M || 0 };
+}
+function dailyTotal(rec, s = db.settings) {
+  if (!rec) return 0;
+  const sc = scores(rec, s);
+  return CRIT.reduce((a, k) => a + sc[k], 0);
+}
+function badge(total) {   // the step (DESIGN.md): 1–3 lit steps, a perfect 100 lights them in the accent
+  return total >= DAY ? NL.steps(3).replace('lv3', 'lv3 top') : NL.steps(total >= 80 ? 3 : total >= 50 ? 2 : total > 0 ? 1 : 0); }
+/** One plain-English line that says what today's numbers mean. */
+function coachLine(s) {
+  if (!s.present) return 'No scores yet today. Tap a box to add 5, hold it to take 5 off.';
+  const a = s.average, low = s.ranked.filter(r => r.total < 50).slice(-3).map(r => esc(r.name));
+  const nudge = low.length ? ` Give <b>${low.join('</b>, <b>')}</b> a nudge next time.` : '';
+  const lead = a >= 85 ? 'Strong class. Almost everyone hit the goals.' : a >= 70 ? 'Solid class.' : a >= 50 ? 'Mixed day. About half the boxes are filled.' : 'Quiet day so far. Try a livelier hook next class.';
+  return lead + nudge + (s.absent.length >= 3 ? ` ${s.absent.length} were absent, so check homework with them first.` : '');
+}
+
+/** Stats for one session. students: the group roster (active ones count even without a record). */
+function sessionStats(session, students, s = db.settings) {
+  const recs = (session && session.records) || {};
+  const roster = students ? students.filter(st => st.active || recs[st.id]) : Object.keys(recs).map(id => ({ id, name: id }));
+  const rows = roster.map(st => {
+    const rec = recs[st.id] || blankRecord();
+    return { id: st.id, name: st.name, absent: !!rec.absent, late: !rec.absent && !!rec.late, total: dailyTotal(rec, s), note: rec.note || '' };
+  });
+  const present = rows.filter(r => !r.absent);
+  const sum = present.reduce((a, r) => a + r.total, 0);
+  return {
+    date: session ? session.date : null,
+    rows,
+    present: present.length,
+    absent: rows.filter(r => r.absent),
+    late: rows.filter(r => r.late),
+    average: present.length ? sum / present.length : 0,
+    ranked: present.slice().sort((a, b) => b.total - a.total || a.name.localeCompare(b.name)),
+    perfect: present.filter(r => r.total === DAY),
+  };
+}
+
+/** Totals/averages per student over [fromDate, toDate] (inclusive, 'YYYY-MM-DD'). */
+function rangeStats(group, fromDate, toDate, s = db.settings) {
+  const sessions = group.sessions.filter(se => se.date >= fromDate && se.date <= toDate)
+    .sort((a, b) => a.date.localeCompare(b.date));
+  const students = group.students.filter(st => st.active || sessions.some(se => se.records[st.id]));
+  const perStudent = students.map(st => {
+    const series = sessions.map(se => {
+      const rec = se.records[st.id] || blankRecord();
+      return { date: se.date, absent: !!rec.absent, late: !rec.absent && !!rec.late, total: rec.absent ? null : dailyTotal(rec, s) };
+    });
+    const days = series.filter(x => !x.absent);
+    const total = days.reduce((a, x) => a + x.total, 0);
+    return { id: st.id, name: st.name, active: st.active, series, days: days.length,
+      absences: series.length - days.length, lates: series.filter(x => x.late).length, total, average: days.length ? total / days.length : 0 };
+  }).sort((a, b) => (b.days > 0) - (a.days > 0) || b.average - a.average || b.total - a.total || a.name.localeCompare(b.name));
+  const sessAvgs = sessions.map(se => sessionStats(se, group.students, s)).filter(x => x.present);
+  return {
+    from: fromDate, to: toDate, sessions: sessions.length, students: perStudent,
+    classAverage: sessAvgs.length ? sessAvgs.reduce((a, x) => a + x.average, 0) / sessAvgs.length : 0,
+  };
+}
+
+/* =========================================================
+   STATE HELPERS
+   ========================================================= */
+const ui = { tab: 'today', date: today(), sort: 'name', quick: false, range: 'week', from: today(), to: today() };
+try { Object.assign(ui, JSON.parse(localStorage.getItem('classScore.ui') || '{}'), { tab: 'today', date: today() }); } catch (e) {}
+// Opened from Next Level: scores.html?g=<groupId>&l=<lesson code>
+(() => { const q = new URLSearchParams(location.search);
+  if (q.get('g') && db.groups.some(x => x.id === q.get('g'))) { db.settings.currentGroupId = q.get('g'); save(); }
+  ui.lesson = q.get('l') || null; if (['today', 'history', 'stats', 'settings'].includes(q.get('tab'))) ui.tab = q.get('tab'); ui.openProf = q.get('s'); })();
+const saveUi = () => { try { localStorage.setItem('classScore.ui', JSON.stringify({ sort: ui.sort, quick: ui.quick, range: ui.range, from: ui.from, to: ui.to })); } catch (e) {} };
+
+function group() {
+  return db.groups.find(g => g.id === db.settings.currentGroupId) || db.groups[0] || null;
+}
+function findSession(g, date) { return g.sessions.find(s => s.date === date); }
+function ensureSession(g, date) {
+  let s = findSession(g, date);
+  if (!s) { s = { date, records: {} }; g.sessions.push(s); g.sessions.sort((a, b) => a.date.localeCompare(b.date)); }
+  if (ui.lesson && date === today() && !s.lesson) s.lesson = ui.lesson;   // tag the session with the lesson taught
+  return s;
+}
+function getRec(g, date, sid) { const s = findSession(g, date); return (s && s.records[sid]) || null; }
+function updateRec(sid, fn) {
+  const g = group(); const s = ensureSession(g, ui.date);
+  const rec = s.records[sid] || (s.records[sid] = blankRecord());
+  fn(rec); save(); return rec;
+}
+
+/* =========================================================
+   UI UTILITIES
+   ========================================================= */
+const $ = (sel, el = document) => el.querySelector(sel);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+const fmt = n => (Math.round(n * 10) / 10).toFixed(1).replace(/\.0$/, '');
+function toast(msg) {
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.classList.add('out'), 1600); setTimeout(() => t.remove(), 1900);
+}
+function sheet(html, mount) {
+  const sc = document.createElement('div'); sc.className = 'scrim';
+  sc.innerHTML = `<div class="sheet">${html}</div>`;
+  const close = () => { if (sc.classList.contains('closing')) return; sc.classList.add('closing'); setTimeout(() => sc.remove(), 230); };
+  // Only react to taps that START inside the sheet: the finger that opened it (tap, swipe or hold) may lift on top of it.
+  let armed = false;
+  sc.addEventListener('pointerdown', () => { armed = true; }, true);
+  sc.addEventListener('click', e => {
+    if (!armed) { e.stopPropagation(); e.preventDefault(); return; }
+    if (e.target === sc || e.target.closest('[data-close]')) close();
+  }, true);
+  document.body.appendChild(sc);
+  mount && mount($('.sheet', sc), close);
+  return close;
+}
+function confetti(fromEl) {
+  const r = fromEl.getBoundingClientRect();
+  const cx = r.right - 40, cy = r.top + r.height / 2;
+  const colors = ['#ff7051', '#22c55e', '#f5a524', '#ef4444', '#38bdf8', '#f472b6'];
+  for (let i = 0; i < 36; i++) {
+    const p = document.createElement('i'); p.className = 'confetti';
+    p.style.left = cx + 'px'; p.style.top = cy + 'px'; p.style.background = colors[i % colors.length];
+    document.body.appendChild(p);
+    const a = Math.random() * Math.PI * 2, d = 60 + Math.random() * 140;
+    p.animate([
+      { transform: 'translate(0,0) rotate(0)', opacity: 1 },
+      { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d - 60}px) rotate(${Math.random() * 720}deg)`, opacity: 1, offset: .6 },
+      { transform: `translate(${Math.cos(a) * d * 1.2}px,${Math.sin(a) * d + 120}px) rotate(${Math.random() * 900}deg)`, opacity: 0 },
+    ], { duration: 1100 + Math.random() * 500, easing: 'cubic-bezier(.2,.7,.3,1)' }).onfinish = () => p.remove();
+  }
+  buzz([20, 40, 20]);
+}
+function download(name, text, type) {
+  const blob = new Blob([text], { type });
+  const file = typeof File === 'function' ? new File([blob], name, { type }) : null;
+  if (file && navigator.canShare && navigator.canShare({ files: [file] }) && /iPhone|iPad|Android/i.test(navigator.userAgent)) {
+    navigator.share({ files: [file], title: name }).catch(() => {});
+    return;
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+
+/* =========================================================
+   RENDER
+   ========================================================= */
+const app = $('#app');
+function render() {
+  document.querySelectorAll('#stabs button').forEach(b => { b.classList.toggle('on', b.dataset.t === ui.tab); b.setAttribute('aria-selected', b.dataset.t === ui.tab); });
+  $('#tools').classList.toggle('hidden', ui.tab !== 'today' || !group());
+  document.querySelectorAll('#sortSeg button').forEach(b => b.classList.toggle('on', b.dataset.s === ui.sort));
+  $('#quickBtn').classList.toggle('on', ui.quick);
+  if (!group()) return renderSetup();
+  ({ today: renderToday, history: renderHistory, stats: renderStats, settings: renderSettings })[ui.tab]();
+}
+
+/* ---------- first launch / no groups ---------- */
+function renderSetup() {
+  app.innerHTML = `<div class="hdr"><a class="ibtn" href="./" aria-label="Next Level home">${NL.ic('home')}</a></div><h2>Set up your class</h2>
+    <div class="card"><label class="f">Group name</label><input type="text" id="sgName" placeholder="e.g. Level B1 · Mon/Wed">
+    <label class="f">Paste student names (one per line)</label><textarea id="sgNames" placeholder="Aziz&#10;Malika&#10;…"></textarea>
+    <div style="height:10px"></div><button class="btn" id="sgGo">Create group</button></div>`;
+  $('#sgGo').onclick = () => {
+    const name = $('#sgName').value.trim() || 'My Group';
+    const names = splitNames($('#sgNames').value);
+    const g = makeGroup(name, names); db.groups.push(g); db.settings.currentGroupId = g.id; save();
+    ui.tab = 'today'; ui.date = today(); render();
+  };
+}
+function splitNames(text) { return text.split(/[\n,;\t]+/).map(s => s.trim()).filter(Boolean); }
+
+/* ---------- TODAY ---------- */
+function headerHtml(g) {
+  const opts = db.groups.map(x => `<option value="${x.id}" ${x.id === g.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('');
+  return `<div class="hdr"><a class="ibtn" href="./" aria-label="Next Level home">${NL.ic('home')}</a>
+    <select class="gsel" id="gsel">${opts}<option value="__new">＋ New group…</option></select>
+    <button class="ibtn" id="sumBtn" aria-label="Class summary">${NL.ic('flag')}</button></div>`;
+}
+function renderToday() {
+  const g = group();
+  const isToday = ui.date === today();
+  app.innerHTML = headerHtml(g) + `
+    <div class="meta"><span>${prettyDate(ui.date, { weekday: 'short', day: 'numeric', month: 'short', year: isToday ? undefined : 'numeric' })}</span>
+      <span>avg <b id="avg">–</b>/100</span><div class="bar"><i id="avgBar"></i></div></div>
+    ${!isToday ? `<div class="banner">${NL.ic('cal')} Editing a past day<span class="sp"></span>
+       <button class="chip danger" id="delDay">Delete day</button><button class="chip" id="backToday">Today</button></div>` : ''}
+    <div class="list ${ui.quick ? 'quick' : ''}" id="list"></div>`;
+  $('#gsel').onchange = e => {
+    if (e.target.value === '__new') { e.target.value = g.id; return newGroupSheet(); }
+    db.settings.currentGroupId = e.target.value; save(); ui.date = today(); render();
+  };
+  $('#sumBtn').onclick = summarySheet;
+  if ($('#backToday')) $('#backToday').onclick = () => { ui.date = today(); render(); };
+  if ($('#delDay')) $('#delDay').onclick = () => {
+    if (!confirm(`Delete all scores for ${ui.date}?`)) return;
+    g.sessions = g.sessions.filter(s => s.date !== ui.date); save(); ui.date = today(); ui.tab = 'history'; render();
+  };
+  if ($('#mkGroup')) $('#mkGroup').onclick = newGroupSheet;
+
+  const list = $('#list');
+  const students = g.students.filter(s => s.active);
+  if (!students.length) { list.innerHTML = `<div class="empty">No students yet.<br><br><button class="chip" id="goSet">Add students in Settings</button></div>`;
+    $('#goSet').onclick = () => { ui.tab = 'settings'; render(); }; updateHeaderStats(); return; }
+  const totalOf = st => { const r = getRec(g, ui.date, st.id); return r && r.absent ? -1 : dailyTotal(r); };
+  const sorted = students.slice().sort(ui.sort === 'total'
+    ? (a, b) => totalOf(b) - totalOf(a) || a.name.localeCompare(b.name)
+    : (a, b) => a.name.localeCompare(b.name));
+  list.innerHTML = sorted.map(st => rowHtml(st, getRec(g, ui.date, st.id))).join('');
+  updateHeaderStats();
+}
+function rowHtml(st, rec) {
+  const r = rec || blankRecord();
+  const sc = scores(r); const total = dailyTotal(r);
+  const crits = CRIT.map(k => {
+    const v = sc[k];
+    const label = k;
+    return `<button class="crit s${Math.round(v / STEP)}" data-k="${k}" aria-label="${CRIT_NAMES[k]} ${v}"><span class="l">${label}</span><span class="v">${v}</span></button>`;
+  }).join('');
+  const sub = [r.late && !r.absent ? 'late' : '', r.note ? esc(r.note) : ''].filter(Boolean).join(' · ');
+  return `<div class="row ${r.absent ? 'absent' : ''} ${r.late && !r.absent ? 'late' : ''}" data-sid="${st.id}">
+    <button class="nm" title="${esc(st.name)}"><span>${esc(NL.shortName(st.name))}</span>${sub ? `<small>${sub}</small>` : ''}</button>
+    ${crits}
+    <div class="tot">${r.absent ? '<b>ABS</b>' : `<b>${total}</b><small>${badge(total)}</small>`}</div></div>`;
+}
+function refreshRow(sid, popKey) {
+  const old = document.querySelector(`.row[data-sid="${sid}"]`); if (!old) return;
+  const st = group().students.find(s => s.id === sid);
+  const tmp = document.createElement('div'); tmp.innerHTML = rowHtml(st, getRec(group(), ui.date, sid));
+  const row = tmp.firstElementChild; old.replaceWith(row);
+  if (popKey) { const b = row.querySelector(`.crit[data-k="${popKey}"]`); b && b.classList.add('pop'); }
+  updateHeaderStats();
+  return row;
+}
+function updateHeaderStats() {
+  const g = group(); const st = sessionStats(findSession(g, ui.date), g.students);
+  const avgEl = $('#avg'); if (!avgEl) return;
+  avgEl.textContent = st.present ? fmt(st.average) : '–';
+  $('#avgBar').style.width = st.average + '%';
+}
+
+/* tap / swipe on the list (one handler for everything) */
+let press = null;
+app.addEventListener('pointerdown', e => {
+  const row = e.target.closest('.row'); if (!row || ui.tab !== 'today') return;
+  press = { row, btn: e.target.closest('.crit'), sid: row.dataset.sid, x: e.clientX, y: e.clientY, moved: false, held: false };
+  const pr = press; if (pr.btn && !NL.guest) pr.timer = setTimeout(() => { if (press === pr && !pr.moved) { pr.held = true; holdLower(pr.sid, pr.btn.dataset.k); } }, 450);
+});
+/** Press and hold a box: take off one step (5). Each hold lowers once; a tap only ever adds. */
+function holdLower(sid, k) {
+  const cur = getRec(group(), ui.date, sid); if (!cur || cur.absent || !(cur[k] > 0)) return;
+  updateRec(sid, r => { r[k] = Math.max(0, (r[k] || 0) - STEP); });
+  buzz([10, 30, 10]); refreshRow(sid, k);
+}
+app.addEventListener('pointermove', e => {
+  if (!press) return;
+  const dx = e.clientX - press.x, dy = e.clientY - press.y;
+  if (Math.abs(dx) > 14 || Math.abs(dy) > 14) { press.moved = true; clearTimeout(press.timer); }
+  press.row.classList.toggle('swiping', dx < -30 && Math.abs(dy) < 30);
+  press.row.classList.toggle('swiping-r', dx > 30 && Math.abs(dy) < 30);
+});
+app.addEventListener('pointercancel', () => {
+  if (press) { clearTimeout(press.timer); press.row.classList.remove('swiping', 'swiping-r'); }
+  press = null;
+});
+app.addEventListener('pointerup', e => {
+  if (!press) return;
+  const p = press; press = null; clearTimeout(p.timer);
+  if (p.held) return;   // the hold already lowered the box
+  p.row.classList.remove('swiping', 'swiping-r');
+  const dx = e.clientX - p.x, dy = e.clientY - p.y;
+  if (NL.guest) { if (!p.moved && e.target.closest('.nm') && e.target.closest('.row') === p.row) studentSheet(p.sid); return; }   // guest view: look, don't touch
+  if (dx < -70 && Math.abs(dy) < 40) return askAttendance(p.sid, 'absent');
+  if (dx > 70 && Math.abs(dy) < 40) return askAttendance(p.sid, 'late');
+  if (p.moved) return;
+  if (e.target.closest('.nm') && e.target.closest('.row') === p.row) return studentSheet(p.sid);
+  if (!p.btn) return;
+  const k = p.btn.dataset.k;
+  const cur = getRec(group(), ui.date, p.sid);
+  if (cur && !cur.absent && (cur[k] || 0) >= BOX) return;   // at 20 a tap does nothing; hold to lower
+  const prev = dailyTotal(getRec(group(), ui.date, p.sid));
+  const rec = updateRec(p.sid, r => {
+    if (r.absent) return;
+    r[k] = Math.min(BOX, (r[k] || 0) + STEP);
+  });
+  buzz(12);
+  const row = refreshRow(p.sid, k);
+  if (dailyTotal(rec) === DAY && prev < DAY && row) confetti(row);
+});
+app.addEventListener('contextmenu', e => { if (e.target.closest('.crit')) e.preventDefault(); });
+
+/** Attendance: 'absent' (left out of averages) or 'late' (recorded only, scores still count). Always confirmed. */
+function askAttendance(sid, kind, after) {
+  const g = group(); const st = g.students.find(s => s.id === sid);
+  const rec = getRec(g, ui.date, sid) || blankRecord();
+  const on = !rec[kind];
+  const text = kind === 'absent'
+    ? (on ? ['Mark absent', `${st.name} will be greyed out and left out of today's average.`]
+          : ['Mark present', `${st.name} will count in today's average again.`])
+    : (on ? ['⏰ Mark late', `Recorded only: ${st.name}'s points still count.`]
+          : ['Remove late', `${st.name} will no longer be marked late today.`]);
+  buzz(15);
+  ask(`${text[0]}: ${st.name}?`, text[1], text[0], () => {
+    updateRec(sid, r => { r[kind] = on; if (on) r[kind === 'absent' ? 'late' : 'absent'] = false; });
+    buzz(20); refreshRow(sid);
+    toast(kind === 'absent' ? (on ? 'Marked absent' : 'Marked present') : (on ? '⏰ Marked late' : 'Late removed'));
+    after && after();
+  }, !on || kind === 'absent');
+}
+function ask(title, msg, okLabel, onOk, danger) {
+  sheet(`<h4>${esc(title)}</h4><p class="muted" style="margin:0 0 6px">${esc(msg)}</p>
+    <div class="btns"><button class="btn ghost" data-close>Cancel</button>
+    <button class="btn ${danger ? 'danger' : ''}" id="askOk">${esc(okLabel)}</button></div>`,
+  (el, close) => { $('#askOk', el).onclick = () => { close(); onOk(); }; });
+}
+function studentSheet(sid) {
+  const g = group(); const st = g.students.find(s => s.id === sid);
+  const rec = getRec(g, ui.date, sid) || blankRecord();
+  sheet(`<h4>${esc(st.name)}</h4>
+    <label class="f" style="margin-top:0">Note for ${prettyDate(ui.date)}</label>
+    <input type="text" id="note" maxlength="140" value="${esc(rec.note)}" placeholder="One line…" enterkeyhint="done">
+    <div class="btns"><button class="btn ghost" id="abs">${rec.absent ? 'Mark present' : 'Mark absent'}</button>
+    <button class="btn ghost" id="late">${rec.late && !rec.absent ? 'Remove late' : '⏰ Mark late'}</button></div>
+    <button class="btn ghost" id="prof" style="margin-top:8px">${NL.ic('users')} Progress and notes</button>
+    <div style="height:8px"></div><button class="btn" data-close id="ok">Done</button>
+    <p class="muted" style="font-size:12px;margin:12px 2px 0">Swipe a row ← for absent, → for late. Tap a green 2 to lower a score.</p>`,
+  (el, close) => {
+    const inp = $('#note', el);
+    const commit = () => {
+      const v = inp.value.trim();
+      if (v !== (getRec(g, ui.date, sid) || {}).note) { updateRec(sid, r => { r.note = v; }); refreshRow(sid); }
+    };
+    inp.addEventListener('input', commit);
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { commit(); close(); } });
+    $('#abs', el).onclick = () => { commit(); close(); askAttendance(sid, 'absent'); };
+    $('#late', el).onclick = () => { commit(); close(); askAttendance(sid, 'late'); };
+    $('#prof', el).onclick = () => { commit(); close(); setTimeout(() => profileSheet(sid), 240); };
+  });
+}
+function summarySheet() {
+  const g = group(); const s = sessionStats(findSession(g, ui.date), g.students);
+  const r3 = s.ranked.filter(r => r.total > 0).slice(0, 3), order = [1, 0, 2];
+  const top = r3.length ? `<div class="podium">${order.filter(i => r3[i]).map(i => `<div class="pd p${i + 1}" style="animation-delay:${[.15, 0, .3][i]}s">
+      <span class="pn">${esc(r3[i].name)}</span><span class="ps">${r3[i].total}<small>/100</small></span><span class="pb"><b>${i + 1}</b></span></div>`).join('')}</div>`
+    : '<div class="pod"><div><span>—</span><span>No scores yet</span></div></div>';
+  sheet(`<div class="sum">
+      <div class="t">Class summary · ${esc(g.name)}</div>
+      <div class="h">${prettyDate(ui.date, { weekday: 'long', day: 'numeric', month: 'long' })}</div>
+      <div class="avg">${s.present ? fmt(s.average) : '–'}<small> /100 class average</small></div>
+      <p class="coach">${coachLine(s)}</p>
+      ${top}
+      <div class="foot">Present ${s.present} of ${s.rows.length}<br>
+      Absent: ${s.absent.length ? s.absent.map(a => esc(a.name)).join(', ') : 'nobody'}<br>
+      ${s.late.length ? `⏰ Late: ${s.late.map(a => esc(a.name)).join(', ')}<br>` : ''}
+      ${s.perfect.length ? `Perfect 100: ${s.perfect.map(a => esc(a.name)).join(', ')}` : ''}</div>
+    </div>
+    <button class="btn" id="shareSum">${NL.ic('up')} Share as a picture</button>
+    <button class="btn ghost" data-close>Close</button>`, (el) => {
+      $('#shareSum', el).onclick = () => NL.shareCard({ title: `${g.name}`, sub: prettyDate(ui.date, { weekday: 'long', day: 'numeric', month: 'long' }),
+        big: s.present ? fmt(s.average) : '–', bigl: 'class average / 100', lines: [coachLine(s).replace(/<[^>]+>/g, ''), r3.length ? 'Top: ' + r3.map((r, i) => `${i + 1}. ${r.name} ${r.total}`).join('   ') : '', `Present ${s.present} of ${s.rows.length}`].filter(Boolean),
+        file: `class-${ui.date}.png` });
+    });
+}
+/** average per criterion (0..20) over sessions in [from,to], for the class or one student */
+function critAvg(g, from, to, sid) {
+  const acc = Object.fromEntries(CRIT.map(k => [k, [0, 0]]));
+  g.sessions.filter(se => se.date >= from && se.date <= to).forEach(se => Object.entries(se.records).forEach(([id, r]) => {
+    if (r.absent || (sid && id !== sid)) return; CRIT.forEach(k => { acc[k][0] += r[k] || 0; acc[k][1]++; }); }));
+  return Object.fromEntries(CRIT.map(k => [k, acc[k][1] ? acc[k][0] / acc[k][1] : null]));
+}
+function critBars(ca) {
+  return `<div class="cbars">${CRIT.map(k => `<div class="cb"><span class="ck">${k}</span><span class="ct"><i style="width:${ca[k] == null ? 0 : ca[k] / BOX * 100}%;background:${ca[k] == null ? 'transparent' : ca[k] >= 15 ? 'var(--green)' : ca[k] >= 10 ? 'var(--amber)' : 'var(--accent)'}"></i></span><span class="cv">${ca[k] == null ? '–' : fmt(ca[k])}</span></div>`).join('')}</div>`;
+}
+function lineChart(series, w = 320, h = 120) {   // totals 0..100 over time; absences as red ticks on the floor
+  const n = series.length; if (!n) return '';
+  const x = i => n === 1 ? w / 2 : 10 + i * (w - 20) / (n - 1), y = v => h - 14 - v / DAY * (h - 28);
+  let d = '', area = '', pen = false, first = null, lastx = 0;
+  series.forEach((p, i) => { if (p.total == null) { pen = false; return; } d += `${pen ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.total).toFixed(1)}`; if (first == null) first = x(i); lastx = x(i); pen = true; });
+  const pts = series.map((p, i) => p.total == null ? `<rect x="${x(i) - 1.5}" y="${h - 12}" width="3" height="8" rx="1.5" fill="var(--accent)"/>` : `<circle cx="${x(i)}" cy="${y(p.total)}" r="3" fill="var(--card)" stroke="var(--text)" stroke-width="1.6"/>`).join('');
+  return `<svg class="lchart" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${[0, 5, 10].map(v => `<line x1="0" x2="${w}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-dasharray="${v === 10 ? '0' : '3 4'}"/><text x="${w - 2}" y="${y(v) - 3}" text-anchor="end">${v}</text>`).join('')}
+    <path d="${d}" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>${pts}</svg>`;
+}
+function profileSheet(sid) {
+  const g = group(); const st = g.students.find(x => x.id === sid); if (!st) return;
+  const all = rangeStats(g, '0000-01-01', '9999-12-31'); const me = all.students.find(x => x.id === sid) || { series: [], days: 0, absences: 0, lates: 0, average: 0 };
+  const rank = all.students.filter(x => x.days).findIndex(x => x.id === sid) + 1;
+  const ca = critAvg(g, '0000-01-01', '9999-12-31', sid), cls = critAvg(g, '0000-01-01', '9999-12-31');
+  const strong = CRIT.filter(k => ca[k] != null).sort((a, b) => ca[b] - ca[a])[0], weak = CRIT.filter(k => ca[k] != null).sort((a, b) => ca[a] - ca[b])[0];
+  const recent = me.series.filter(p => p.total != null).slice(-3), earlier = me.series.filter(p => p.total != null).slice(0, -3);
+  const ra = recent.length ? recent.reduce((a, p) => a + p.total, 0) / recent.length : null, ea = earlier.length ? earlier.reduce((a, p) => a + p.total, 0) / earlier.length : null;
+  const trendTxt = ra == null ? 'No scores yet.' : ea == null ? `${fmt(ra)}/100 so far.` : ra - ea >= 10 ? `Going up: ${fmt(ea)} → ${fmt(ra)} in the last 3 classes.` : ea - ra >= 10 ? `Slipping: ${fmt(ea)} → ${fmt(ra)} in the last 3 classes. Worth a quiet word.` : `Steady around ${fmt(ra)}/100.`;
+  const notes = g.sessions.filter(se => se.records[sid] && (se.records[sid].note || '').trim()).sort((a, b) => b.date.localeCompare(a.date));
+  const att = me.series.length ? Math.round((me.series.length - me.absences) / me.series.length * 100) : null;
+  sheet(`<div class="prof">
+      <div class="ph2"><div class="av" style="--h:${[...st.name].reduce((a, c) => a + c.charCodeAt(0), 0) % 360}">${esc(st.name.slice(0, 1))}</div><div><h4>${esc(st.name)}</h4><div class="sub">${esc(g.name)}${rank ? ` · #${rank} of ${all.students.filter(x => x.days).length}` : ''}</div></div></div>
+      <div class="pst"><div><span class="num">${me.days ? fmt(me.average) : '–'}</span><span class="numl">average</span></div><div><span class="num">${att == null ? '–' : att + '%'}</span><span class="numl">attendance</span></div><div><span class="num">${me.lates}</span><span class="numl">late</span></div></div>
+      <p class="coach">${esc(trendTxt)}${strong && weak && strong !== weak ? ` Best at <b>${CRIT_NAMES[strong].toLowerCase()}</b>; weakest at <b>${CRIT_NAMES[weak].toLowerCase()}</b>.` : ''}</p>
+      ${lineChart(me.series)}
+      <h5>By criterion <span class="muted">(class average in grey)</span></h5>
+      <div class="cbars">${CRIT.map(k => `<div class="cb"><span class="ck">${k}</span><span class="ct"><i style="width:${ca[k] == null ? 0 : ca[k] / BOX * 100}%;background:${ca[k] == null ? 'transparent' : ca[k] >= 15 ? 'var(--green)' : ca[k] >= 10 ? 'var(--amber)' : 'var(--accent)'}"></i>${cls[k] != null ? `<em style="left:${cls[k] / BOX * 100}%"></em>` : ''}</span><span class="cv">${ca[k] == null ? '–' : fmt(ca[k])}</span></div>`).join('')}</div>
+      ${(() => { let T = []; try { T = (JSON.parse(localStorage.getItem(window.LEVEL ? LEVEL.key : 'nextLevel')) || {}).tests || []; } catch (e) {}
+        T = T.filter(t => t.gid === g.id && t.marks && t.marks[sid] != null).sort((a, b) => b.date.localeCompare(a.date));
+        return T.length ? `<h5>Tests</h5><div class="pnotes">${T.map(t => { const m = t.marks[sid]; const p = typeof m === 'number' ? Math.round(m / t.max * 100) : null;
+          return `<div style="display:flex;justify-content:space-between;align-items:center"><span style="text-transform:none;letter-spacing:0;font-size:14px;color:var(--text);font-weight:600">${esc(t.name)}</span><b style="color:${p == null ? 'var(--muted)' : p >= 85 ? 'var(--green)' : p >= 60 ? 'var(--amber)' : 'var(--accent)'}">${m === 'a' ? 'absent' : `${m}/${t.max} · ${p}%`}</b></div>`; }).join('')}</div>` : ''; })()}
+      ${notes.length ? `<h5>Notes</h5><div class="pnotes">${notes.slice(0, 8).map(se => `<div><span>${prettyDate(se.date, { day: 'numeric', month: 'short' })}</span>${esc(se.records[sid].note)}</div>`).join('')}</div>` : ''}
+    </div><button class="btn" id="fbB">${NL.ic('chat')} Write feedback for ${esc(st.name)}</button><button class="btn ghost" id="prB">${NL.ic('print')} Report for parents</button><button class="btn ghost" data-close>Close</button>`, (el, close) => {
+    $('#prB', el).onclick = () => { close && close(); setTimeout(() => parentReports([sid]), 250); };
+    $('#fbB', el).onclick = () => {
+      const first = st.name.split(' ')[0];
+      const good = strong ? { H: 'you always do your homework', HA: 'your homework is careful and accurate', P: 'you take part a lot in class', NT: 'your notes are really good', M: 'you always bring your materials' }[strong] : '';
+      const work = weak && weak !== strong && ca[weak] < 16 ? { H: 'doing the homework every time', HA: 'checking your homework before you hand it in', P: 'speaking up more in class, even if you are not sure', NT: 'writing down the key points from the board', M: 'bringing your book and notebook to every class' }[weak] : '';
+      const tr = ra != null && ea != null ? (ra - ea >= 10 ? ' Your scores are going up, keep it going.' : ea - ra >= 10 ? ' Your last few classes were a bit lower than before.' : '') : '';
+      const msg = `Hi ${first}! A quick note from your English teacher. ${me.days ? `Your average is ${fmt(me.average)}/100${att != null ? ` and your attendance is ${att}%` : ''}.` : ''}${tr}${good ? ` Great job: ${good}.` : ''}${work ? ` One thing to work on: ${work}.` : ''} See you in class!`;
+      sheet(`<h4>Feedback for ${esc(st.name)}</h4><p class="muted">Edit it if you like, then copy or share it (Telegram, SMS…).</p><textarea id="fbT" rows="7">${esc(msg)}</textarea>
+        <div class="btns"><button class="btn ghost" id="fbC">Copy</button><button class="btn" id="fbS">${NL.ic('up')} Share</button></div>`, (e2, close2) => {
+        const txt = () => $('#fbT', e2).value;
+        $('#fbC', e2).onclick = async () => { try { await navigator.clipboard.writeText(txt()); } catch (err) { const ta = $('#fbT', e2); ta.select(); document.execCommand('copy'); } toast('Copied'); };
+        $('#fbS', e2).onclick = () => { if (navigator.share) navigator.share({ text: txt() }).catch(() => {}); else { navigator.clipboard && navigator.clipboard.writeText(txt()); toast('Copied'); } };
+      });
+    };
+  });
+}
+/* ---------- PARENT REPORTS: one printable page per student (month, last month, or everything) ---------- */
+function parentReports(sids, period = 'month') {
+  const g = group(); const now = new Date(); const ym = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  const ranges = { month: [ym(now) + '-01', ym(now) + '-31'], last: (() => { const d = new Date(now.getFullYear(), now.getMonth() - 1, 1); return [ym(d) + '-01', ym(d) + '-31']; })(), all: ['0000-01-01', '9999-12-31'] };
+  const [from, to] = ranges[period];
+  const rs = rangeStats(g, from, to); const cls = critAvg(g, from, to);
+  const nl = (() => { try { return JSON.parse(localStorage.getItem(window.LEVEL ? LEVEL.key : 'nextLevel')) || {}; } catch (e) { return {}; } })();
+  const lessons = Object.entries((nl.progress || {})[g.id] || {}).filter(([, v]) => v.date >= from && v.date <= to).sort((a, b) => a[1].date.localeCompare(b[1].date)).map(([c]) => c);
+  const ttl = c => { for (const u of (window.CURRICULUM || { units: [] }).units) { const l = u.lessons.find(x => x.c === c); if (l) return l.t; if (c === `${u.n}R`) return `Unit ${u.n} review`; } return ''; };
+  const tests = (nl.tests || []).filter(t => t.gid === g.id && t.date >= from && t.date <= to);
+  const cm = JSON.parse(localStorage.getItem('nl.comments') || '{}'); const ck = sid => `${g.id}|${sid}|${period === 'all' ? 'all' : from.slice(0, 7)}`;
+  const label = period === 'all' ? 'All lessons so far' : parseDate(from).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+  const autoC = (st, me, ca) => { const first = st.name.split(' ')[0]; const ks = CRIT.filter(k => ca[k] != null); if (!me.days) return `${first} was not in class during this period.`;
+    const best = ks.sort((a, b) => ca[b] - ca[a])[0], worst = [...ks].sort((a, b) => ca[a] - ca[b])[0];
+    const good = { H: 'does the homework regularly', HA: 'hands in careful, accurate homework', P: 'takes an active part in lessons', NT: 'keeps good notes', M: 'always comes prepared' }[best];
+    const work = { H: 'doing the homework every time', HA: 'checking homework before handing it in', P: 'speaking up more in class', NT: 'writing down new words and rules', M: 'bringing the book and notebook to every lesson' }[worst];
+    return `${first} ${good}.${worst !== best && ca[worst] < 16 ? ` Next step: ${work}.` : ' Keep up the good work!'}`; };
+  const page = sid => { const st = g.students.find(x => x.id === sid); const me = rs.students.find(x => x.id === sid) || { series: [], days: 0, absences: 0, lates: 0, average: 0 };
+    const ca = critAvg(g, from, to, sid); const att = me.series.length ? Math.round(me.days / me.series.length * 100) : null;
+    const tl = tests.filter(t => t.marks[sid] != null);
+    return `<section class="rpage"><header><div><div class="rk">English progress report · ${esc(label)}</div><h2>${esc(st.name)}</h2><div class="rs">${esc(g.name)}</div></div>${NL.steps ? `<div class="rlogo">${NL.steps(3)}</div>` : ''}</header>
+      <div class="rnums"><div><b>${me.days ? fmt(me.average) : '–'}<small>/100</small></b><span>average score</span></div><div><b>${att == null ? '–' : att + '%'}</b><span>attendance (${me.days}/${me.series.length})</span></div><div><b>${me.lates}</b><span>times late</span></div></div>
+      <h5>Every lesson</h5>${lineChart(me.series, 640, 120)}
+      <h5>Skills and habits <span>class average shown as a line</span></h5>
+      <div class="rbars">${CRIT.map(k => `<div><span>${CRIT_NAMES[k]}</span><i><em style="width:${ca[k] == null ? 0 : ca[k] / BOX * 100}%"></em>${cls[k] != null ? `<u style="left:${cls[k] / BOX * 100}%"></u>` : ''}</i><b>${ca[k] == null ? '–' : fmt(ca[k])}/20</b></div>`).join('')}</div>
+      ${tl.length ? `<h5>Tests</h5><table class="rtab">${tl.map(t => `<tr><td>${esc(t.name)}</td><td>${prettyDate(t.date, { day: 'numeric', month: 'short' })}</td><td><b>${t.marks[sid] === 'a' ? 'absent' : `${t.marks[sid]}/${t.max} (${Math.round(t.marks[sid] / t.max * 100)}%)`}</b></td></tr>`).join('')}</table>` : ''}
+      ${lessons.length ? `<h5>What we studied</h5><p class="rles">${lessons.map(c => `<span><b>${c.replace(/^(\d+)R$/, 'U$1 Review')}</b> ${esc(ttl(c))}</span>`).join('')}</p>` : ''}
+      <h5>Teacher's comment</h5><textarea class="rcom" data-sid="${sid}" rows="3">${esc(cm[ck(sid)] ?? autoC(st, me, ca))}</textarea>
+      <footer><span>Scores: homework, homework accuracy, participation, note taking and materials, 0–20 each in steps of 5, 100 in total.</span><span>Signature ____________</span></footer></section>`; };
+  const ov = document.createElement('div'); ov.className = 'preport';
+  const draw = () => { ov.innerHTML = `<div class="rtool"><button class="ibtn" id="rX" aria-label="Close">${NL.ic('x')}</button><div class="seg">${[['month', 'This month'], ['last', 'Last month'], ['all', 'All']].map(([k, l]) => `<button data-p="${k}" class="${k === period ? 'on' : ''}">${l}</button>`).join('')}</div>
+      <button class="btn" id="rP">${NL.ic('print')} Print / PDF</button></div><div class="rpages">${sids.map(page).join('')}</div>`;
+    ov.querySelector('#rX').onclick = () => { ov.remove(); document.documentElement.classList.remove('rep-on'); };
+    ov.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { ov.remove(); parentReports(sids, b.dataset.p); });
+    ov.querySelector('#rP').onclick = () => window.print();
+    ov.querySelectorAll('.rcom').forEach(t => t.oninput = () => { const c = JSON.parse(localStorage.getItem('nl.comments') || '{}'); c[ck(t.dataset.sid)] = t.value; localStorage.setItem('nl.comments', JSON.stringify(c)); });
+  };
+  draw(); document.body.appendChild(ov); document.documentElement.classList.add('rep-on');
+}
+function newGroupSheet() {
+  sheet(`<h4>New group</h4><label class="f">Group name</label><input type="text" id="ngName" placeholder="e.g. F2_T_3-5 (level_day_time)">
+    <label class="f">Paste student names (one per line)</label><textarea id="ngNames" placeholder="Aziz&#10;Malika&#10;…"></textarea>
+    <div class="btns"><button class="btn ghost" data-close>Cancel</button><button class="btn" id="ngGo">Create</button></div>`,
+  (el, close) => {
+    $('#ngGo', el).onclick = () => {
+      const name = $('#ngName', el).value.trim(); if (!name) return $('#ngName', el).focus();
+      const g = makeGroup(name, splitNames($('#ngNames', el).value));
+      const lm = name.replace(/_/g, ' ').match(/\b(F1|F2|PT1|PT2)\b/i); if (lm) g.level = { F1: '1', F2: '2', PT1: '3', PT2: '4' }[lm[1].toUpperCase()];   // F2_T_3-5 → level F2
+      db.groups.push(g); db.settings.currentGroupId = g.id; save(); close();
+      ui.tab = 'today'; ui.date = today(); render(); toast(`Created ${name}`);
+    };
+  });
+}
+
+/* ---------- HISTORY ---------- */
+function renderHistory() {
+  const g = group();
+  const sessions = g.sessions.filter(s => Object.keys(s.records).length).slice().sort((a, b) => b.date.localeCompare(a.date));
+  let lastMonth = '';
+  const items = sessions.map(s => {
+    const st = sessionStats(s, g.students);
+    const month = parseDate(s.date).toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+    const head = month !== lastMonth ? `<h3>${month}</h3>` : ''; lastMonth = month;
+    return head + `<button class="item" data-d="${s.date}">
+      <div class="sp"><b>${prettyDate(s.date)}</b>${s.lesson ? ` <span class="muted">· ${esc(s.lesson.replace(/R$/, ' Review'))}</span>` : ''}<div class="sub">${st.present} present${st.absent.length ? ` · ${st.absent.length} absent` : ''}${st.late.length ? ` · ${st.late.length} late` : ''}${st.perfect.length ? ` · ${st.perfect.length} perfect` : ''}</div></div>
+      <div class="mini"><i style="width:${st.average}%"></i></div><b style="width:34px;text-align:right">${st.present ? fmt(st.average) : '–'}</b></button>`;
+  }).join('');
+  app.innerHTML = headerHtml(g) + `<h2>History</h2>
+    <div class="card hstack"><input type="date" id="pick" value="${today()}" max="${today()}"><button class="btn" id="open" style="flex:none;width:auto">Open day</button></div>
+    ${items || '<div class="empty">No lessons recorded yet.<br>Scores appear here after your first tap.</div>'}`;
+  bindHeader(g);
+  app.querySelectorAll('.item[data-d]').forEach(b => b.onclick = () => { ui.date = b.dataset.d; ui.tab = 'today'; render(); });
+  $('#open').onclick = () => { const v = $('#pick').value; if (v) { ui.date = v; ui.tab = 'today'; render(); } };
+}
+function bindHeader(g) {
+  $('#gsel').onchange = e => {
+    if (e.target.value === '__new') { e.target.value = g.id; return newGroupSheet(); }
+    db.settings.currentGroupId = e.target.value; save(); render();
+  };
+  $('#sumBtn').onclick = () => { ui.date = ui.date || today(); summarySheet(); };
+}
+
+/* ---------- STATS ---------- */
+function rangeDates() {
+  const t = new Date();
+  if (ui.range === 'week') { const d = new Date(t); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return [dateStr(d), today()]; }
+  if (ui.range === 'month') return [dateStr(new Date(t.getFullYear(), t.getMonth(), 1)), today()];
+  if (ui.range === 'all') { const g = group(); return [g.sessions[0] ? g.sessions[0].date : today(), today()]; }
+  return [ui.from, ui.to];
+}
+function sparkline(series) {
+  const w = 72, h = 24, n = series.length;
+  if (!n) return '';
+  const x = i => n === 1 ? w / 2 : 3 + i * (w - 6) / (n - 1);
+  const y = v => h - 3 - v / DAY * (h - 6);
+  let d = '', pen = false, dots = '';
+  series.forEach((p, i) => {
+    if (p.total === null) { pen = false; dots += `<circle cx="${x(i)}" cy="${h - 2}" r="1.5" fill="#ef4444"/>`; return; }
+    d += `${pen ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.total).toFixed(1)}`; pen = true;
+  });
+  const last = [...series].reverse().find(p => p.total !== null);
+  const li = series.lastIndexOf(last);
+  if (last) dots += `<circle cx="${x(li)}" cy="${y(last.total)}" r="2.5" fill="#ff7051"/>`;
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><line x1="0" x2="${w}" y1="${y(10)}" y2="${y(10)}" stroke="#2a2f3a" stroke-dasharray="2 3"/>
+    <path d="${d}" fill="none" stroke="#ff9a82" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>${dots}</svg>`;
+}
+function renderStats() {
+  const g = group();
+  const [from, to] = rangeDates();
+  const rs = rangeStats(g, from, to);
+  const seg = [['week', 'Week'], ['month', 'Month'], ['all', 'All'], ['custom', 'Custom']]
+    .map(([k, l]) => `<button data-r="${k}" class="${ui.range === k ? 'on' : ''}">${l}</button>`).join('');
+  const rows = rs.students.map((s, i) => `<button class="item" data-prof="${s.id}">
+      <div class="rank">${s.days ? i + 1 : '–'}</div>
+      <div class="sp"><b>${esc(s.name)}</b>${s.active ? '' : ' <span class="muted">(archived)</span>'}
+        <div class="sub">${s.total} pts · ${s.days} day${s.days === 1 ? '' : 's'}${s.absences ? ` · ${s.absences} absent` : ''}${s.lates ? ` · ${s.lates} late` : ''}</div></div>
+      ${sparkline(s.series)}
+      <div style="width:44px;text-align:right"><div class="big" style="font-size:18px">${s.days ? fmt(s.average) : '–'}</div><div class="sub">avg</div></div></button>`).join('');
+  const ca = critAvg(g, from, to);
+  const pres = rs.students.reduce((a, x) => a + x.days, 0), slots = rs.students.reduce((a, x) => a + x.series.length, 0);
+  const weakK = CRIT.filter(k => ca[k] != null).sort((a, b) => ca[a] - ca[b])[0];
+  app.innerHTML = headerHtml(g) + `<h2>Stats</h2>
+    <div class="seg" id="rSeg" style="margin-bottom:8px">${seg}</div>
+    ${ui.range === 'custom' ? `<div class="card hstack"><input type="date" id="rf" value="${ui.from}"><input type="date" id="rt" value="${ui.to}"></div>` : ''}
+    <div class="sbento">
+      <div class="sb big2"><span class="numl">Class average</span><span class="num">${rs.sessions ? fmt(rs.classAverage) : '–'}</span><span class="sub">over ${rs.sessions} lesson${rs.sessions === 1 ? '' : 's'}</span></div>
+      <div class="sb"><span class="numl">Attendance</span><span class="num">${slots ? Math.round(pres / slots * 100) + '%' : '–'}</span></div>
+      <div class="sb"><span class="numl">Perfect 100s</span><span class="num">${g.sessions.filter(se => se.date >= from && se.date <= to).reduce((a, se) => a + Object.values(se.records).filter(r => !r.absent && dailyTotal(r) === DAY).length, 0)}</span></div>
+      <div class="sb wide"><span class="numl">By criterion</span>${critBars(ca)}${weakK && ca[weakK] < 14 ? `<p class="coach" style="margin:8px 0 0;font-size:13.5px">Weakest: <b>${CRIT_NAMES[weakK].toLowerCase()}</b>. ${{ H: 'Check homework at the start of class, every time.', HA: 'Go over 2 common homework mistakes together.', P: 'Try more pair work and the name picker.', NT: 'Give one clear board summary to copy.', M: 'Remind them the day before: book, notebook, pen.' }[weakK]}</p>` : ''}</div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin:-2px 0 8px"><button class="sbtn" id="prAll">Parent reports</button><button class="sbtn" id="csvR">⬇︎ CSV</button></div>
+    <div class="muted" style="font-size:12px;margin:0 4px 8px">${prettyDate(from)} → ${prettyDate(to)} · ranked by average</div>
+    ${rs.sessions ? rows : '<div class="empty">No lessons in this range.</div>'}`;
+  bindHeader(g);
+  app.querySelectorAll('#rSeg button').forEach(b => b.onclick = () => { ui.range = b.dataset.r; saveUi(); render(); });
+  if ($('#rf')) {
+    $('#rf').onchange = e => { ui.from = e.target.value; saveUi(); render(); };
+    $('#rt').onchange = e => { ui.to = e.target.value; saveUi(); render(); };
+  }
+  $('#csvR').onclick = () => exportCsv(g, from, to);
+  $('#prAll').onclick = () => parentReports(g.students.filter(st => st.active).map(st => st.id));
+  app.querySelectorAll('[data-prof]').forEach(b => b.onclick = () => profileSheet(b.dataset.prof));
+}
+
+/* ---------- EXPORT ---------- */
+function csvCell(v) { v = String(v ?? ''); return /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v; }
+function exportCsv(g, from, to) {
+  const lines = [['date', 'group', 'student', 'H', 'HA', 'P', 'NT', 'M', 'total', 'absent', 'late', 'note']];
+  g.sessions.filter(s => s.date >= from && s.date <= to).sort((a, b) => a.date.localeCompare(b.date)).forEach(s => {
+    g.students.filter(st => st.active || s.records[st.id]).forEach(st => {
+      const rec = s.records[st.id] || blankRecord(); const sc = scores(rec);
+      lines.push(rec.absent
+        ? [s.date, g.name, st.name, '', '', '', '', '', '', 'yes', 'no', rec.note]
+        : [s.date, g.name, st.name, sc.H, sc.HA, sc.P, sc.NT, sc.M, dailyTotal(rec), 'no', rec.late ? 'yes' : 'no', rec.note]);
+    });
+  });
+  if (lines.length === 1) return toast('Nothing to export in that range');
+  const name = `${g.name.replace(/[^\w-]+/g, '_')}_${from}${from === to ? '' : '_to_' + to}.csv`;
+  download(name, '﻿' + lines.map(l => l.map(csvCell).join(',')).join('\n'), 'text/csv');
+}
+function exportJson() {
+  download(`class-score-backup-${today()}.json`, JSON.stringify(db, null, 1), 'application/json');
+}
+function importJson(file) {
+  const rd = new FileReader();
+  rd.onload = () => {
+    try {
+      const data = migrate(JSON.parse(rd.result));
+      if (!confirm(`Replace ALL current data with this backup (${data.groups.length} group(s))?`)) return;
+      db = data; if (!group()) db.settings.currentGroupId = db.groups[0] && db.groups[0].id;
+      save(); ui.date = today(); render(); toast('Backup restored.');
+    } catch (e) { alert('Could not import: ' + e.message); }
+  };
+  rd.readAsText(file);
+}
+
+/* ---------- SETTINGS ---------- */
+function renderSettings() {
+  const g = group();
+  const groups = db.groups.map(x => `<div class="item"><div class="sp"><b>${esc(x.name)}</b>${x.id === g.id ? ' <span class="muted">· current</span>' : ''}
+      <div class="sub">${x.students.filter(s => s.active).length} students · ${x.sessions.length} lessons</div></div>
+      ${x.id !== g.id ? `<button class="sbtn" data-gsw="${x.id}">Open</button>` : ''}
+      <button class="sbtn" data-gren="${x.id}">Rename</button><button class="sbtn" data-gdel="${x.id}" aria-label="Delete group">${NL.ic('trash')}</button></div>`).join('');
+  const studs = g.students.slice().sort((a, b) => (b.active - a.active) || a.name.localeCompare(b.name)).map(s => `<div class="item" style="${s.active ? '' : 'opacity:.5'}">
+      <div class="sp"><b>${esc(s.name)}</b>${s.active ? '' : ' <span class="muted">· archived</span>'}</div>
+      <button class="sbtn" data-sren="${s.id}">Rename</button><button class="sbtn" data-sarc="${s.id}">${s.active ? 'Archive' : 'Restore'}</button></div>`).join('');
+  app.innerHTML = headerHtml(g) + `<h2>Settings</h2>
+    <h3>Groups</h3>${groups}<button class="btn ghost" id="addG">${NL.ic('plus')} Add group</button>
+    <h3>Students · ${esc(g.name)}</h3>${studs || '<div class="muted" style="padding:0 6px 8px">No students yet.</div>'}
+    <div class="card"><label class="f" style="margin-top:0">Add students (paste a list, one per line)</label>
+      <textarea id="bulk" placeholder="Aziz&#10;Malika&#10;…" style="min-height:80px"></textarea>
+      <div style="height:8px"></div><button class="btn" id="bulkGo">Add to ${esc(g.name)}</button></div>
+    <h3>Export & backup</h3>
+    <div class="card">
+      <button class="btn ghost" id="csvToday">⬇︎ CSV · today's lesson</button>
+      <label class="f">CSV for a date range</label>
+      <div class="hstack"><input type="date" id="ef" value="${rangeDates()[0]}"><input type="date" id="et" value="${today()}"></div>
+      <div style="height:8px"></div><button class="btn ghost" id="csvRange">⬇︎ CSV · range</button>
+      <div class="btns"><button class="btn" id="jsonOut">${NL.ic('save')} Full backup</button><button class="btn ghost" id="jsonIn">${NL.ic('folder')} Restore</button></div>
+      <input type="file" id="file" accept="application/json,.json" class="hidden">
+      <div class="muted" style="font-size:12px;margin-top:8px">${window.SYNC && SYNC.user ? 'Scores are saved on this device and in your account.' : 'Scores are saved on this device only until you sign in on the Account page.'} Make a full backup now and then.</div></div>
+    <h3>Danger zone</h3><button class="btn danger" id="reset">Erase everything</button>
+    <p class="muted" style="text-align:center;font-size:11px;margin-top:20px">Class Score · data v${VERSION}</p>`;
+  bindHeader(g);
+  $('#addG').onclick = newGroupSheet;
+  app.querySelectorAll('[data-gsw]').forEach(b => b.onclick = () => { db.settings.currentGroupId = b.dataset.gsw; save(); render(); });
+  app.querySelectorAll('[data-gren]').forEach(b => b.onclick = () => {
+    const x = db.groups.find(y => y.id === b.dataset.gren); const n = prompt('Group name', x.name);
+    if (n && n.trim()) { x.name = n.trim(); save(); render(); }
+  });
+  app.querySelectorAll('[data-gdel]').forEach(b => b.onclick = () => {
+    const x = db.groups.find(y => y.id === b.dataset.gdel);
+    if (!confirm(`Delete "${x.name}" and all its scores? This cannot be undone.`)) return;
+    db.groups = db.groups.filter(y => y !== x);
+    if (db.settings.currentGroupId === x.id) db.settings.currentGroupId = db.groups[0] ? db.groups[0].id : null;
+    save(); render();
+  });
+  app.querySelectorAll('[data-sren]').forEach(b => b.onclick = () => {
+    const s = g.students.find(y => y.id === b.dataset.sren); const n = prompt('Student name', s.name);
+    if (n && n.trim()) { s.name = n.trim(); save(); render(); }
+  });
+  app.querySelectorAll('[data-sarc]').forEach(b => b.onclick = () => {
+    const s = g.students.find(y => y.id === b.dataset.sarc); s.active = !s.active; save(); render();
+  });
+  $('#bulkGo').onclick = () => {
+    const names = splitNames($('#bulk').value); if (!names.length) return;
+    names.forEach(n => g.students.push({ id: uid(), name: n, active: true })); save(); render(); toast(`Added ${names.length} student(s)`);
+  };
+  $('#csvToday').onclick = () => exportCsv(g, today(), today());
+  $('#csvRange').onclick = () => exportCsv(g, $('#ef').value, $('#et').value);
+  $('#jsonOut').onclick = exportJson;
+  $('#jsonIn').onclick = () => $('#file').click();
+  $('#file').onchange = e => { if (e.target.files[0]) importJson(e.target.files[0]); e.target.value = ''; };
+  $('#reset').onclick = () => {
+    if (!confirm('Erase ALL groups, students and scores on this phone?')) return;
+    if (!confirm('Really? Make a backup first if unsure.')) return;
+    db = { version: VERSION, settings: { currentGroupId: null }, groups: [] }; save(); ui.tab = 'today'; render();
+  };
+}
+
+/* =========================================================
+   DOCK + BOOT
+   ========================================================= */
+document.querySelectorAll('#stabs button[data-t]').forEach(b => b.onclick = () => {
+  if (b.dataset.t === 'today') ui.date = today();
+  ui.tab = b.dataset.t; render(); window.scrollTo(0, 0);
+  app.classList.remove('enter'); void app.offsetWidth; app.classList.add('enter'); setTimeout(() => app.classList.remove('enter'), 700);
+});
+function goTab(t) { if (t === 'today') ui.date = today(); ui.tab = t; render(); window.scrollTo(0, 0); }
+
+document.querySelectorAll('#sortSeg button').forEach(b => b.onclick = () => { ui.sort = b.dataset.s; saveUi(); render(); });
+$('#quickBtn').onclick = () => { ui.quick = !ui.quick; saveUi(); buzz(10); render(); };
+// Roll over to the new day if the app stays open past midnight
+let bootDay = today();
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || today() === bootDay) return;
+  if (ui.date === bootDay) ui.date = today();   // only roll over if you weren't editing a past day
+  bootDay = today(); render();
+});
+(function syncTheme() {
+  const t = (() => { try { return localStorage.getItem('nl.theme') || 'system'; } catch (e) { return 'system'; } })();
+  const dark = t === 'dark' || (t === 'system' && !matchMedia('(prefers-color-scheme: light)').matches);
+  document.querySelector('meta[name=theme-color]').setAttribute('content', dark ? '#12110f' : '#ffffff');
+})();
+render();
+if (ui.openProf && group() && group().students.some(x => x.id === ui.openProf)) setTimeout(() => profileSheet(ui.openProf), 300);
+app.classList.add('enter'); setTimeout(() => app.classList.remove('enter'), 700);
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  /* NextLevel+ keeps this for offline use */
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+@font-face{font-family:Onest;src:url(../fonts/onest-latin-wght-normal.woff2) format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Onest;src:url(../fonts/onest-latin-ext-wght-normal.woff2) format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Onest;src:url(../fonts/onest-cyrillic-wght-normal.woff2) format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+:root{color-scheme:light;
+  --bg:#fff;--ink:#16181d;--soft:#5a606c;--faint:#6d7480;--line:#e3e5ea;--wash:#f5f6f8;--wash2:#ebedf1;--pen:#c93c22;--pen-ink:#fff;--ok:#167a43;--warn:#8a5a00;
+  --uh:200;--unit:hsl(var(--uh) 62% 29.5%);--unit-soft:hsl(var(--uh) 60% 95%);--unit-line:hsl(var(--uh) 45% 78%);
+  --lamp:#f3a03c;--lamp-soft:#fff1dc;
+  --t12:12px;--t14:14px;--t16:16px;--t20:20px;--t28:28px;--t40:40px;
+  --r8:8px;--r14:14px;--r20:20px;--pill:999px;
+  --s4:4px;--s8:8px;--s12:12px;--s16:16px;--s24:24px;--s40:40px;--s64:64px;
+  --out:cubic-bezier(.2,.8,.2,1);--spring:linear(0,.009,.035 2.1%,.141,.281 6.7%,.723 12.9%,.938 16.7%,1.017,1.077,1.121,1.149 24.3%,1.159,1.163,1.161,1.154 29.9%,1.129 32.8%,1.051 39.6%,1.017 43.1%,.991,.977 51%,.974 53.8%,.975 57.1%,.997 69.8%,1.003 76.9%,1.004 83.8%,1);
+  --nav:0px;--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px)}
+[data-theme=dark]{color-scheme:dark;--bg:#0f1116;--ink:#f0f1f4;--soft:#aab0bd;--faint:#939aa8;--line:#292d36;--wash:#181b22;--wash2:#232730;--pen:#ff7a5c;--pen-ink:#1b0b06;--ok:#4fcf89;--warn:#f0b04a;--unit:hsl(var(--uh) 62% 74%);--unit-soft:hsl(var(--uh) 32% 17%);--unit-line:hsl(var(--uh) 28% 34%);--lamp:#ffb95c;--lamp-soft:#33261a}
+*,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:400 var(--t16)/1.5 Onest,system-ui,sans-serif;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body{min-height:100dvh;overflow-x:clip}
+h1,h2,h3,p,ul,ol,figure{margin:0;padding:0}ul,ol{list-style:none}
+h1{font-size:var(--t40);line-height:1.06;letter-spacing:-.028em;font-weight:680;text-wrap:balance}
+h2{font-size:var(--t28);line-height:1.16;letter-spacing:-.022em;font-weight:660;text-wrap:balance}
+h3{font-size:var(--t20);line-height:1.3;letter-spacing:-.012em;font-weight:620}
+small,.s14{font-size:var(--t14);line-height:1.45}.soft{color:var(--soft)}.num{font-variant-numeric:tabular-nums}
+button,input,textarea,select{font:inherit;color:inherit}button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}a{color:inherit;text-decoration:none}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--pen) 55%,transparent);outline-offset:3px;border-radius:var(--r8)}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 24px;border-radius:var(--pill);background:var(--pen);color:var(--pen-ink);font-weight:640;letter-spacing:-.005em;transition:scale .18s var(--out),filter .18s,background .2s}
+.btn:active,.tap:active{scale:.965}.btn.line{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}.btn.quiet{background:var(--wash2);color:var(--ink)}
+.btn.sm{min-height:44px;padding:0 18px;font-size:var(--t14)}.tap{transition:scale .18s var(--out)}
+.ic{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:var(--pill);color:var(--soft);flex:none}
+@media (hover:hover){.btn:hover{filter:brightness(1.07)}.btn.line:hover,.ic:hover{background:var(--wash2)}.link:hover{text-decoration:underline;text-underline-offset:4px}}
+.link{font-weight:600;min-height:44px;display:inline-flex;align-items:center;gap:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+b,strong{font-weight:660}
+/* the red pen: how this app says wrong, right and done */
+.pen{stroke:var(--pen);fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:0}
+@media (prefers-reduced-motion:no-preference){.pen.draw{animation:pen .42s var(--out) both}}
+@keyframes pen{from{stroke-dashoffset:1}}
+/* one eased page change; the 3D island is never part of it */
+@view-transition{navigation:none}
+::view-transition-group(*){animation-duration:.3s;animation-timing-function:var(--out)}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
