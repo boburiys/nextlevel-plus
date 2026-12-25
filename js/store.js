@@ -40,7 +40,7 @@ export async function loadLevel(id = S.level) {
   const old = read(LV[id].key, null); S.db = old && old.version ? old : { version: 2, settings: { grade: LV[id].grade, subject: 'English' }, plans: {}, seeded: [], progress: {} };
 }
 export const loadWords = async () => { const suf = S.level == 1 ? '' : '_' + S.level; await Promise.all([script(`./data/l${S.level}/words.js`), script(`./data/l${S.level}/grammar.js`)]); S.W = window['WORDS' + suf] || {}; S.G = window['GRAMMAR' + suf] || {}; };
-export const setLevel = id => { write('nl.level', +id); try { localStorage.setItem('nl.level', String(id)); } catch {} };
+export async function setLevel(id) { const was = S.level; try { await loadLevel(id); } catch (e) { await loadLevel(was); throw e; } try { localStorage.setItem('nl.level', String(id)); } catch {} }
 export const save = () => write(LV[S.level].key, S.db);
 export const item = c => S.items.find(i => i.c === c) || S.sci.find(i => i.c === c);
 export const plan = c => (S.db.plans && S.db.plans[c]) || (S.SEED.plans || {})[c] || null;
