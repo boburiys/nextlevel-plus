@@ -1,9 +1,11 @@
 // Keeps the one world alive between Home and Course. Loaded only when a screen shows it; without 3D the same facts are a plain list.
-import { $, still, wait } from './ui.js';
+import { $, still, wait, toast } from './ui.js';
+const high = () => { try { return localStorage.getItem('nl.look') === 'high'; } catch { return false; } };   // chosen in Account, for this device only
 let W = null, making = null, cb = {}, want = null, dead = false; const box = $('#sky'), white = $('#white');
 const low = () => dead || (navigator.connection && navigator.connection.saveData) || /[?&]flat\b/.test(location.search) || !gl();
 let glOk; const gl = () => glOk ?? (glOk = (() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } })());
-async function make(night) { return W || making || (making = (async () => { const m = await import('../world/world.js'); W = await m.createWorld($('canvas', box), { night, onPick: (c, mode) => cb.pick && cb.pick(c, mode), onFrame: a => cb.frame && cb.frame(a) }); const cv = $('canvas', box); let lost = 0; cv.addEventListener('webglcontextlost', () => { box.classList.remove('live'); clearTimeout(lost); lost = setTimeout(() => { dead = true; box.classList.add('flat'); W && W.stop(); cb.lost && cb.lost(); }, 4000); }); cv.addEventListener('webglcontextrestored', () => { clearTimeout(lost); requestAnimationFrame(() => box.classList.add('live')); });   // phones sometimes take the 3D picture away
+async function make(night) { return W || making || (making = (async () => { const m = await import('../world/world.js'); W = await m.createWorld($('canvas', box), { night, high: high(), onPick: (c, mode) => cb.pick && cb.pick(c, mode), onFrame: a => cb.frame && cb.frame(a) }); const cv = $('canvas', box); let lost = 0; cv.addEventListener('webglcontextlost', () => { if (high()) { localStorage.setItem('nl.look', 'std'); W && W.high(false); toast('High detail was too heavy for this device. Standard is back on.'); } box.classList.remove('live'); clearTimeout(lost); lost = setTimeout(() => { dead = true; box.classList.add('flat'); W && W.stop(); cb.lost && cb.lost(); }, 4000); }); cv.addEventListener('webglcontextrestored', () => { clearTimeout(lost); requestAnimationFrame(() => box.classList.add('live')); });   // phones sometimes take the 3D picture away
+    let slowT; W.onBusy = on => { clearTimeout(slowT); if (on) slowT = setTimeout(() => toast('Loading the high detail island…'), 1500); };
     W.onHover = c => cb.hover && cb.hover(c); return W; })()); }
 const wipe = () => ms => { box.classList.add('wipe'); setTimeout(() => box.classList.remove('wipe'), ms + 260); return wait(ms); };
 export const Sky = {

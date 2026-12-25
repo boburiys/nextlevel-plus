@@ -11,10 +11,16 @@ const LEAF = {   // colour of every plant in every season; the second colour is 
 export const leafColor = (kind, season, k) => { const [a, b] = (LEAF[season] || LEAF.summer)[kind] || LEAF.summer.bush; return new T.Color(a).lerp(new T.Color(b), k); };
 export const seasonNow = (d = new Date()) => { const q = new URLSearchParams(location.search).get('season'); return LEAF[q] ? q : ['winter', 'winter', 'spring', 'spring', 'spring', 'summer', 'summer', 'summer', 'autumn', 'autumn', 'autumn', 'winter'][d.getMonth()]; };
 
+/* high detail: what each surface is made of. [scan, how often it repeats per step, light and dark, depth, snow may lie on it] */
+const SKIN = { plaster: ['plaster', .45, .5, .7], brick: ['brick', .62, .62, 1.1], stone: ['stone', .8, .7, 1.1], clay: ['clay', .7, .6, .9], wood: ['wood', .9, .75, 1.], trim: ['wood', .7, .22, .45], snow: ['snow', .5, .3, .8], rock: ['rock', .32, .85, 1.5], turf: ['turf', .42, .7, 1.2], cloth: ['cloth', 1.1, .0, .5], paint: ['clay', .9, .35, .4] };
+export const KINDS = ['paint', 'gloss', 'leaf', 'glow', 'water', 'cloth', 'clear', ...Object.keys(SKIN).filter(k => k !== 'paint' && k !== 'cloth')];
+const scans = {}, scan = (f, rep) => { const k = f + rep; if (scans[k]) return scans[k]; const t = new T.TextureLoader().load(`./world/skin/${f}.webp`); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rep * 64, rep * 64); t.anisotropy = 8; return scans[k] = t; };
 /* one physical material per kind of surface, all with the same additions */
-export function surface(kind, { flat = false, ground = false } = {}) {
+export function surface(kind, { flat = false, ground = false, hd = false } = {}) {
+  const S = hd && SKIN[kind];
   const m = new T.MeshStandardMaterial({ vertexColors: true, flatShading: flat, roughness: { gloss: .3, water: .14, glow: 1, clear: .1 }[kind] || .86, metalness: 0, side: kind === 'leaf' ? T.DoubleSide : T.FrontSide }); m.forceSinglePass = true; if (kind === 'clear') { m.transparent = true; m.depthWrite = false; m.roughness = .1; }
   if (kind === 'leaf') m.color.set('#ffffff');
+  if (S) { m.normalMap = scan(S[0] + '-n', S[1]); m.normalScale.setScalar(S[3]); m.roughnessMap = scan(S[0] + '-d', S[1]); m.roughness = 1; } if (hd) { m.envMapIntensity = { gloss: 1.6, water: 1.5 }[kind] || 1; if (kind === 'gloss') m.roughness = .22; }
   m.onBeforeCompile = s => { Object.assign(s.uniforms, U);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp; varying vec3 vWn; varying float vRnd;').replace('#include <project_vertex>', `#include <project_vertex>
       vec4 wq = vec4(transformed, 1.); vec3 wn = objectNormal; vRnd = 0.;
@@ -27,8 +33,9 @@ export function surface(kind, { flat = false, ground = false } = {}) {
         { float hgt = max(0., position.y); float ph = instanceMatrix[3].x * .7 + instanceMatrix[3].z * .5; transformed.x += hgt * .018 * sin(uT * 1.1 + ph) + .012 * sin(uT * 3.3 + position.x * 5. + ph); transformed.z += hgt * .012 * cos(uT * .9 + ph); }
       #endif`).replace('#include <common>', '#include <common>\nuniform float uT;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      uniform float uNight, uT, uSnow; uniform vec2 uFar; uniform vec4 uLamp[16]; varying vec3 vWp; varying vec3 vWn; varying float vRnd; float vShade; ${SKY}
+      uniform float uNight, uT, uSnow; uniform vec2 uFar; uniform vec4 uLamp[16]; varying vec3 vWp; varying vec3 vWn; varying float vRnd; float vShade, vSn = 0.; ${SKY}
       float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+      float hs(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }   // even far from the centre, where h21 falls into rows
       float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h21(i), h21(i + vec2(1,0)), f.x), mix(h21(i + vec2(0,1)), h21(i + vec2(1,1)), f.x), f.y); }`)
     .replace('#include <color_fragment>', `vShade = 1.;
       #if defined( USE_COLOR_ALPHA )
@@ -42,16 +49,21 @@ export function surface(kind, { flat = false, ground = false } = {}) {
         vec3 upN = normalize(vWn);
       #endif
       ${kind === 'glow' || kind === 'water' || kind === 'cloth' || kind === 'clear' ? '' : `{ float worn = ${ground ? 'smoothstep(.02, -.10, vColor.g - vColor.r) * .62' : '0.'}; float n = vn(vWp.xz * 1.3) * .6 + vn(vWp.xz * 5.) * .4; float sn = uSnow * smoothstep(.42 + n * .22, .74 + n * .12, upN.y) * (1. - worn * (.55 + n * .6)); ${kind === 'gloss' ? 'sn *= smoothstep(.45, .7, vn(vWp.xz * .5)) * .75;' : ''} ${kind === 'leaf' ? 'sn = uSnow * smoothstep(-.1, .8, upN.y + n * .3) * .8;' : ''}
+        ${S ? `diffuseColor.rgb *= mix(1., texture2D(roughnessMap, vRoughnessMapUv).r * 2., ${S[2].toFixed(2)});` : ''} vSn = sn;
         diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(.40,.55,.82), vec3(.97,.98,1.), smoothstep(.1, .85, vShade)), sn); }`}
       diffuseColor.a = 1.;`)
+    .replace('#include <normal_fragment_maps>', S ? `vec3 bare = normal;
+      #include <normal_fragment_maps>
+      { vec2 q = vWp.xz * 9.; float e = .35; vec3 g = vec3(vn(q + vec2(e, 0.)) - vn(q - vec2(e, 0.)), 0., vn(q + vec2(0., e)) - vn(q - vec2(0., e))); vec3 lump = normalize(bare - (viewMatrix * vec4(g, 0.)).xyz * .20); normal = normalize(mix(normal, lump, clamp(vSn * 1.15, 0., 1.))); }` : '#include <normal_fragment_maps>')
     .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+      ${hd ? `{ vec2 c = floor(vWp.xz * 70.); vec3 vd = normalize(cameraPosition - vWp); float gl = hs(c + floor(vd.xz * 14.)); totalEmissiveRadiance += vec3(.9, .96, 1.) * step(.9965, gl) * vSn * smoothstep(.3, .8, vShade) * mix(1.4, .5, uNight); }` : ''}
       { vec3 w = vec3(0.); for (int i = 0; i < 16; i++) { vec3 q = uLamp[i].xyz - vWp; float d2 = dot(q, q); float nl = .35 + .65 * max(0., dot(upN, q * inversesqrt(d2 + .001))); w += uLamp[i].w * nl / (1. + d2 * .55) * smoothstep(36., 9., d2); } totalEmissiveRadiance += diffuseColor.rgb * vec3(1.,.50,.17) * w * uNight * 3.4 * (.4 + .6 * vShade); }
       ${kind === 'leaf' ? 'totalEmissiveRadiance += diffuseColor.rgb * vec3(.10,.12,.05) * (1. - uNight) * (1. - uSnow);' : ''}
       ${kind === 'glow' ? 'float tw = .82 + .18 * sin(uT * 2.1 + floor(vWp.x * 2.3) * 2.4); totalEmissiveRadiance += mix(vec3(.55,.40,.20), vec3(4.6,2.5,.85) * tw, uNight);' : ''}`)
         .replace('#include <dithering_fragment>', `${kind === 'clear' ? '{ vec3 cd = normalize(vWp - cameraPosition); float cf = pow(1. - abs(dot(cd, upN)), 2.2); gl_FragColor.rgb = mix(gl_FragColor.rgb, sky(reflect(cd, upN), uNight) + .25 * (1. - uNight), .5); gl_FragColor.a = .13 + .62 * cf; }' : ''}{ vec3 d = normalize(vWp - cameraPosition); ${kind === 'gloss' || kind === 'water' ? `{ float fr = pow(1. - max(0., dot(-d, upN)), 3.); float rp = ${kind === 'water' ? 'upN.y < .6 ? vn(vec2((vWp.x + vWp.z) * 3.4, vWp.y * .8 + uT * 2.6)) * .6 + vn(vec2((vWp.x - vWp.z) * 7., vWp.y * 1.5 + uT * 3.6)) * .4 : vn(vWp.xz * 1.6 + uT * .22) * .5 + vn(vWp.xz * 3.7 - uT * .3) * .5' : '.5'}; vec3 r = reflect(d, normalize(upN + vec3(rp - .5, 0., rp - .5) * ${kind === 'water' ? '.5' : '.06'})); gl_FragColor.rgb = mix(gl_FragColor.rgb, sky(r, uNight), (.05 + .42 * fr) * ${kind === 'water' ? '.8' : '.7'} * (1. - .4 * uNight)); ${kind === 'water' ? 'gl_FragColor.rgb += (upN.y < .6 ? smoothstep(.52, .8, rp) * vec3(.42) : smoothstep(.72, .95, rp) * vec3(.20)) * (1. - uNight * .7);' : ''} }` : ''}
       float df = length(vWp - cameraPosition), mist = smoothstep(-1.4, -9.5, vWp.y) * .82; mist = max(mist, smoothstep(uFar.x, uFar.y, df) * .78); gl_FragColor.rgb = mix(gl_FragColor.rgb, sky(vec3(d.x, d.y * .4, d.z), uNight), mist); }
       #include <dithering_fragment>`);
-  }; m.customProgramCacheKey = () => kind + flat + ground; return m;
+  }; m.customProgramCacheKey = () => kind + flat + ground + hd; return m;
 }
 
 /* windows: glass by day, warm rooms when the lesson is prepared. aPane numbers the panes, so they light one after another */

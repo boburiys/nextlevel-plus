@@ -2659,6 +2659,9 @@ function renderMore() {
     <div class="card"><div class="seg" id="themeSeg">${[['system', 'Auto'], ['light', 'Day'], ['dark', 'Night']].map(([k, l]) =>
       `<button data-th="${k}" class="${getTheme() === k ? 'on' : ''}">${l}</button>`).join('')}</div>
       <div class="hint">Auto follows your phone's light/dark setting.</div></div>
+    <h3>3D islands</h3>
+    <div class="card"><div class="seg" id="lookSeg">${[['std', 'Standard'], ['high', 'High detail']].map(([k, l]) => `<button data-v="${k}" class="${(localStorage.getItem('nl.look') === 'high' ? 'high' : 'std') === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+      <div class="hint">High detail adds real brick, wood, stone and deeper snow. Each island downloads about 8 MB the first time you open it. Choose Standard on an older phone, on slow internet, or to save battery. This choice is only for this device.</div></div>
     <h3>Sound & music</h3>
     <div class="card">
       <div class="srow"><b>Background music</b><div class="seg sm" id="musSeg"><button data-v="1" class="${au.music ? 'on' : ''}">On</button><button data-v="0" class="${au.music ? '' : 'on'}">Off</button></div></div>
@@ -2701,6 +2704,7 @@ function renderMore() {
     app.querySelectorAll(`#${id} button`).forEach(x => x.classList.toggle('on', x === b)); fn(b.dataset.v); });
   seg('musSeg', v => NL.setCfg({ music: v === '1' }));
   seg('sfxSeg', v => { NL.setCfg({ sfx: v === '1' }); NL.sfx('tap'); });
+  seg('lookSeg', v => { try { localStorage.setItem('nl.look', v); } catch (e) {} });
   seg('seaSeg', v => NL.setCfg({ season: v }));
   seg('hapSeg', v => { NL.setCfg({ haptics: v === '1' }); NL.haptic(); });
   $('#mvol').oninput = e => NL.setCfg({ mvol: +e.target.value });

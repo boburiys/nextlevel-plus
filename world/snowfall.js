@@ -2,23 +2,7 @@
 // a flake that reaches a roof, a branch or the ground stops there, lies for a moment and melts in.
 // Flakes past the edge keep falling and dissolve into the mist below. Nothing ends in mid air.
 import * as T from '../vendor/three.js';
-
-/* flake atlas, drawn once: 4 crystals + 3 clumps + 1 soft bokeh disc */
-function atlas() {
-  const S = 128, c = document.createElement('canvas'); c.width = S * 4; c.height = S * 2; const g = c.getContext('2d');
-  const at = (i, f) => { g.save(); g.translate((i % 4) * S + S / 2, (i >> 2) * S + S / 2); f(); g.restore(); };
-  g.lineCap = 'round'; g.strokeStyle = g.fillStyle = '#fff';
-  const arm = (kind) => { const L = 50; g.lineWidth = 5; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -L); g.stroke(); g.lineWidth = 3.4;
-    const br = kind === 0 ? [[18, 13], [29, 16], [40, 9]] : kind === 1 ? [[26, 19], [38, 11]] : kind === 2 ? [[14, 9], [23, 12], [32, 12], [41, 8]] : [[34, 16]];
-    for (const [y, l] of br) for (const s of [-1, 1]) { g.beginPath(); g.moveTo(0, -y); g.lineTo(s * l * .87, -y - l * .5); g.stroke(); }
-    if (kind === 3) { g.beginPath(); g.moveTo(0, -L); g.lineTo(-6, -L + 11); g.lineTo(6, -L + 11); g.fill(); } };
-  for (let k = 0; k < 4; k++) at(k, () => { g.shadowColor = '#fff'; g.shadowBlur = 5; for (let a = 0; a < 6; a++) { g.save(); g.rotate(a * Math.PI / 3); arm(k); g.restore(); }
-    g.globalAlpha = .55; g.beginPath(); for (let a = 0; a < 6; a++) g.lineTo(13 * Math.sin(a * Math.PI / 3), -13 * Math.cos(a * Math.PI / 3)); g.fill(); });
-  let s = 5; const R = () => (s = (s * 9301 + 49297) % 233280) / 233280;
-  for (let k = 4; k < 7; k++) at(k, () => { for (let i = 0; i < 26; i++) { const a = R() * 6.28, d = R() ** .7 * 28, r = 8 + R() * 13, x = Math.cos(a) * d, y = Math.sin(a) * d * .85, q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, 'rgba(255,255,255,.55)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(-60, -60, 120, 120); } });
-  at(7, () => { const q = g.createRadialGradient(0, 0, 0, 0, 0, 58); q.addColorStop(0, 'rgba(255,255,255,.6)'); q.addColorStop(.72, 'rgba(255,255,255,.72)'); q.addColorStop(.88, 'rgba(255,255,255,.5)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.beginPath(); g.arc(0, 0, 60, 0, 7); g.fill(); });
-  const t = new T.CanvasTexture(c); t.generateMipmaps = true; t.minFilter = T.LinearMipmapLinearFilter; return t;
-}
+import { flakeMap } from './paint.js';
 
 export function makeSnow({ count = 5200, height, ext = 16, lamps = [], box = [44, 27, 44] }) {
   const geo = new T.InstancedBufferGeometry(); const q = new T.PlaneGeometry(1, 1); geo.index = q.index; geo.setAttribute('position', q.attributes.position); geo.setAttribute('uv', q.attributes.uv);
@@ -27,7 +11,7 @@ export function makeSnow({ count = 5200, height, ext = 16, lamps = [], box = [44
   geo.setAttribute('a', new T.InstancedBufferAttribute(a, 4)); geo.setAttribute('b', new T.InstancedBufferAttribute(b, 4)); geo.instanceCount = count;
   const L = lamps.slice(0, 12).map(l => new T.Vector3(...l)); while (L.length < 12) L.push(new T.Vector3(0, -99, 0));
   const m = new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: {
-      uT: { value: 0 }, uMap: { value: atlas() }, uH: { value: height }, uExt: { value: ext }, uBox: { value: new T.Vector3(...box) }, uC: { value: new T.Vector3(0, 9, 0) },
+      uT: { value: 0 }, uMap: { value: flakeMap() }, uH: { value: height }, uExt: { value: ext }, uBox: { value: new T.Vector3(...box) }, uC: { value: new T.Vector3(0, 9, 0) },
       uNight: { value: 0 }, uAmt: { value: 1 }, uFocus: { value: 34 }, uPx: { value: 900 }, uL: { value: L }, uWind: { value: new T.Vector2(.55, .18) } },
     vertexShader: `
       attribute vec4 a, b; uniform float uT, uExt, uNight, uAmt, uFocus, uPx; uniform vec3 uBox, uC, uL[12]; uniform vec2 uWind; uniform sampler2D uH;
