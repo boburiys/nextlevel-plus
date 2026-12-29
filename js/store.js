@@ -4,6 +4,7 @@ export const LV = {
   2: { key: 'nextLevel.2', book: 'American Language Hub 2', grade: 'F2', name: 'Foundation 2', second: 'science' },
   3: { key: 'nextLevel.3', book: 'American Language Hub 3', grade: 'PT1', name: 'Pre-TOEFL 1', second: 'reading' },
   4: { key: 'nextLevel.4', book: 'American Language Hub 4', grade: 'PT2', name: 'Pre-TOEFL 2' },
+  5: { key: 'nextLevel.5', book: 'Groups and scores, no lessons yet', grade: 'K2', name: 'Kids 2', bare: true },   // bare: a level without a book. Give it data/l5 and drop `bare` when the materials are here
 };
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { dispatchEvent(new CustomEvent('nl:full')); return false; } };
@@ -34,8 +35,8 @@ const got = {};
 const script = src => got[src] || (got[src] = new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => { delete got[src]; no(new Error(src)); }; document.head.append(s); }));
 export async function loadLevel(id = S.level) {
   S.level = String(id); const suf = id == 1 ? '' : '_' + id, b = `./data/l${id}/`;
-  await Promise.all([script(b + 'curriculum.js'), script(b + 'seed.js')]);
-  S.C = window['CURRICULUM' + suf]; S.SEED = window['SEED' + suf]; S.items = []; S.sci = LV[S.level].second === 'science' ? sciItems : [];
+  const bare = LV[id].bare; if (!bare) await Promise.all([script(b + 'curriculum.js'), script(b + 'seed.js')]);
+  S.C = bare ? { book: '', level: LV[id].grade, units: [] } : window['CURRICULUM' + suf]; S.SEED = bare ? {} : window['SEED' + suf]; S.items = []; S.sci = LV[S.level].second === 'science' ? sciItems : [];
   S.C.units.forEach(u => { u.lessons.forEach(l => S.items.push({ ...l, unit: u })); S.items.push({ c: u.n + 'R', t: `Unit ${u.n} review`, p: u.review, review: true, unit: u, o: 'Revise the unit and take a short test' }); });
   const old = read(LV[id].key, null); S.db = old && old.version ? old : { version: 2, settings: { grade: LV[id].grade, subject: 'English' }, plans: {}, seeded: [], progress: {} };
 }
@@ -78,4 +79,6 @@ const tot = r => r && !r.absent ? ['H', 'HA', 'P', 'NT', 'M'].reduce((a, k) => a
 /* students whose last three classes dropped, or who score low or keep missing */
 export function attention(max = 4) { const out = []; groups().forEach(g => { const v = read('classScore', {}).version || 2, k = v >= 3 ? 1 : 10, ss = (g.sessions || []).slice(-6); if (ss.length < 3) return; (g.students || []).filter(s => s.active !== false).forEach(s => { const rs = ss.map(x => (x.records || {})[s.id]); const abs = rs.slice(-3).filter(r => r && r.absent).length, p = rs.map(tot).filter(x => x != null).map(x => x * k); if (p.length < 3) return; const last = p.slice(-2).reduce((a, b) => a + b, 0) / 2, before = p.slice(0, -2).reduce((a, b) => a + b, 0) / (p.length - 2);
     if (abs >= 2) out.push({ s: s.name, g: g.name, w: 'missed 2 of the last 3 classes', k: 90 }); else if (before - last >= 20) out.push({ s: s.name, g: g.name, w: `down from ${Math.round(before)} to ${Math.round(last)}`, k: before - last }); else if (last < 45) out.push({ s: s.name, g: g.name, w: `scoring ${Math.round(last)} out of 100`, k: 45 - last }); }); }); return out.sort((a, b) => b.k - a.k).slice(0, max); }
+/* the last scored class of a group: date and class average out of 100 */
+export function lastScore(g) { const k = (read('classScore', {}).version || 2) >= 3 ? 1 : 10, s = (g.sessions || []).slice().sort((a, b) => a.date.localeCompare(b.date)).pop(); if (!s) return null; const t = Object.values(s.records || {}).map(tot).filter(x => x != null); return t.length ? { date: s.date, avg: Math.round(t.reduce((a, b) => a + b, 0) / t.length * k) } : null; }
 export { read, write, day, plus };

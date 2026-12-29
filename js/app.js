@@ -1,5 +1,5 @@
 import { $, $$, esc, ic, toast, still, wait } from './ui.js';
-import { S, LV, loadLevel, prep, item, groups, groupColor, taught, nextFor, agenda, attention, plan, hue, read, setLevel } from './store.js';
+import { S, LV, loadLevel, prep, item, groups, groupColor, taught, nextFor, agenda, attention, plan, hue, read, setLevel, lastScore, day } from './store.js';
 import { Sky } from './sky.js';
 export { go };
 
@@ -32,6 +32,7 @@ async function route() {
   let p = decodeURIComponent(location.hash.replace(/^#\/?/, '')).split('/'); if (p[0] && OLD[p[0]] && p[0] !== 'today') { const to = OLD[p[0]](p.slice(1).join('/').includes('/') && p[0] === 'sci' ? p.slice(1).join('/') : p[1], p[2]); if (to === null) return; history.replaceState(null, '', '#/' + to); return route(); }
   const [page = '', a, b, c] = p; const from = cur; cur = { page, a, b, c }; const tab = page === 'lesson' ? (/^s/.test(a || '') ? 'science' : 'course') : ['science', 'reading', 'tools', 'scores', 'course'].includes(page) ? page : page === '' ? '' : 'none';
   if (page === 'lesson' && from.page === 'lesson' && from.a === a) { const m = await import('./lesson.js'); return m.update(b, c); }
+  if (LV[S.level].bare && ['lesson', 'science', 'reading'].includes(page)) { history.replaceState(null, '', '#/'); return route(); }
   if (leave) { leave(); leave = null; }
   const draw = async () => { body.dataset.page = page || 'home'; body.dataset.sub = a || ''; root.classList.remove('show'); chrome(tab);
     if (page === '') return home(); if (page === 'course') return course(a, b);
@@ -47,7 +48,12 @@ function classic(u) { Sky.hide(); location.href = './classic/' + u; }
 
 /* ---------- home: what is next, am I ready, what do I bring ---------- */
 const until = at => { if (!at) return ''; const m = Math.round((at - Date.now()) / 6e4); if (m <= 0) return 'now'; if (m < 60) return `in ${m} min`; const t = at.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }), d = Math.round((new Date(at).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 864e5); return d === 0 ? `today at ${t}` : d === 1 ? `tomorrow at ${t}` : `${at.toLocaleDateString('en-GB', { weekday: 'long' })} at ${t}`; };
+/* a level without a book: groups, scores and who needs help, no lessons */
+function bareHome() { Sky.hide(); const A = agenda(), att = attention();
+  view.innerHTML = `<div class="wrap" style="padding-top:96px">${lvButton()}<p class="soft" style="margin:12px 0 32px">Groups and scores work here. Lessons come when the book is added.</p><div class="cols"><section><h3>Your groups</h3>${A.length ? `<ul>${A.map(x => { const l = lastScore(x.g), n = (x.g.students || []).filter(s => s.active !== false).length; return `<li><a class="row" href="./classic/scores.html?g=${encodeURIComponent(x.g.id)}"><i class="dot" style="--gc:${x.color}"></i><div class="g"><b>${esc(x.g.name)}</b><small>${n} student${n === 1 ? '' : 's'}${x.at ? `, ${until(x.at)}` : ''}${l ? `<br>Class average ${l.avg} on ${day(l.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}` : ''}</small></div></a></li>`; }).join('')}</ul>` : '<p class="empty">No groups yet. Add your first group in Scores and it shows up here.</p><a class="link" href="#/scores">Add a group</a>'}</section>
+    <section><h3>Students to look out for</h3>${att.length ? `<ul>${att.map(s => `<li class="row"><div class="g"><b>${esc(s.s)}</b><small>${esc(s.g)}, ${esc(s.w)}</small></div></li>`).join('')}</ul>` : '<p class="empty">Nobody is slipping right now. This fills in after three scored classes.</p>'}</section></div></div>`; lvWire(); }
 async function home() {
+  if (LV[S.level].bare) return bareHome();
   const A = agenda(), top = A.find(x => x.it) || null, it = top ? top.it : S.items[0], R = await readiness(it.c), r = R.r, u = it.unit.n, mins = top && top.at ? (top.at - Date.now()) / 6e4 : 1e9, ready = R.k === R.n;
   const left = R.L.stations.filter(s => !r[s.id]).reduce((a, s) => a + s.learnMin, 0);
   const main = top && mins <= 15 ? ['Start class', `lesson/${it.c}/teach/${top.g.id}`, 'play'] : ready ? ['Refresh, 2 min', `lesson/${it.c}/refresh`, 'fast'] : [`Get ready, ${left} min`, `lesson/${it.c}/learn`, 'right'];
@@ -73,6 +79,7 @@ function lvWire() { const B = $('#lvB'), M = $('#lvM'); if (!B) return; const se
   $$('button', M).forEach(e => { e.onclick = async () => { const id = e.dataset.lv; if (id === S.level) return set(false); M.classList.add('wait'); try { await setLevel(id); } catch { M.classList.remove('wait'); set(false); return toast('That level didn’t load. Check the connection and try again.'); } lastUnit = null; route(); }; }); }
 addEventListener('pointerdown', e => { const M = $('#lvM'); if (M && !M.hidden && !e.target.closest('.lv')) { M.hidden = true; $('#lvB').setAttribute('aria-expanded', false); } }, true);
 async function course(a, b) {
+  if (LV[S.level].bare) { Sky.hide(); view.innerHTML = `<div class="wrap" style="padding-top:96px">${lvButton()}<p class="soft" style="margin:12px 0 24px">There are no lessons for this level yet. Your groups and their scores are in Scores.</p><a class="btn" href="#/scores">Open Scores</a></div>`; return lvWire(); }
   const nx = agenda().find(x => x.it), sub = ['list', 'grammar', 'words'].includes(a) ? a : 'map', un = +(sub === 'map' ? a : b) || 0, U = S.C.units.find(u => u.n === un) || null, home = nx ? nx.it.unit.n : 1; body.dataset.sub = sub;
   const seg = `<div class="seg" role="navigation" aria-label="Course views">${[['map', 'Map', 'course'], ['list', 'List', 'course/list'], ['grammar', 'Grammar', 'course/grammar'], ['words', 'Words', 'course/words']].map(([k, t, h]) => `<a href="#/${h}" ${k === sub ? 'aria-current="page"' : ''}>${t}</a>`).join('')}</div>`;
   if (sub !== 'map') { Sky.hide(); const gs = groups(); let rows;

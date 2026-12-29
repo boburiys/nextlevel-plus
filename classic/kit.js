@@ -6,7 +6,16 @@ function kitCode() {
   const k = sessionStorage.getItem('nl.kitC'); if (k && item(k)) return k;
   const g = groups()[0], nx = g && nextFor(g.id); return (nx || ITEMS[0]).c;
 }
+/* a level without a book yet (Kids 2): only the tools that need no lesson */
+function renderToolboxBare() {
+  const tile = (href, ic, t, sub, cls) => `<a class="kt ${cls}" href="${href}"><span class="kt-i">${NL.ic(ic)}</span><b>${t}</b>${sub ? `<span>${sub}</span>` : ''}</a>`;
+  app.innerHTML = `<div class="top"><h1>Tools<small>${esc(LEVEL.info.name)}: the lesson tools come with the book</small></h1>${userBtnHTML()}</div>
+    <h3>In class</h3><div class="ktg sm">${[['pick', 'users', 'Name picker'], ['teams', 'layers', 'Teams'], ['pairs', 'repeat', 'Pairs'], ['seats', 'home', 'Seating plan'], ['timer', 'clock', 'Timer'], ['noise', 'sound', 'Noise meter'], ['dice', 'star', 'Dice']].map(([k, ic, t]) => tile('#/tools/' + k, ic, t, '', 'k-class')).join('')}</div>
+    <h3>Plan</h3><div class="ktg">${tile('#/bank', 'bulb', 'Hooks + energizers', `${(window.BANK || []).length} games and starters`, 'k-plan')}</div>
+    <h3>Track</h3><div class="ktg">${tile('scores.html', 'check', 'Scores', 'H · HA · P · NT · M for every class', 'k-track')}${tile('#/docs', 'print', 'Documents', 'Who has brought what', 'k-track')}${tile('#/tick', 'check', 'Tick sheet', 'A printable list of names to tick', 'k-track')}</div>`;
+}
 function renderToolbox() {
+  if (!ITEMS.length) return renderToolboxBare();
   const c = kitCode(), it = item(c), u = it.unit, me = USERS.active();
   const tile = (href, ic, t, sub, cls = '') => `<a class="kt ${cls}" href="${href}"><span class="kt-i">${NL.ic(ic)}</span><b>${t}</b>${sub ? `<span>${sub}</span>` : ''}</a>`;
   const hasG = !!G()[c], sp = window.studioOf && window.deckFor && studioOf(LEVEL.id, c);

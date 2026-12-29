@@ -7,6 +7,7 @@
     '2': { key: 'nextLevel.2', book: 'American Language Hub 2', short: 'Hub 2', grade: 'F2', name: 'Foundation 2' },
     '3': { key: 'nextLevel.3', book: 'American Language Hub 3', short: 'Hub 3', grade: 'PT1', name: 'Pre-TOEFL 1' },
     '4': { key: 'nextLevel.4', book: 'American Language Hub 4', short: 'Hub 4', grade: 'PT2', name: 'Pre-TOEFL 2' },
+    '5': { key: 'nextLevel.5', book: 'Groups and scores, no lessons yet', short: 'Kids 2', grade: 'K2', name: 'Kids 2' },
   };
   let cur = '1';
   try { const q = new URLSearchParams(location.search).get('level'); cur = (q && LV[q]) ? q : (localStorage.getItem('nl.level') || '1'); } catch (e) {}
