@@ -223,6 +223,9 @@
     teach: '<rect x="3.5" y="4" width="17" height="11" rx="1.5"/><path d="M8 20l2-5M16 20l-2-5M7.5 8h6M7.5 11h9"/>',
     repeat: '<path d="M4 11V9.5a3 3 0 0 1 3-3h12.5M17 3.5l3 3-3 3M20 13v1.5a3 3 0 0 1-3 3H4.5M7 20.5l-3-3 3-3"/>',
     star: '<path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 17l-5.2 2.7 1-5.9-4.3-4.1 5.9-.8z"/>',
+    gear: '<path d="M4 7h9M17.5 7H20M4 17h2.5M11 17h9"/><circle cx="15.2" cy="7" r="2.3"/><circle cx="8.8" cy="17" r="2.3"/>',
+    mail: '<rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="m4.5 7.5 7.5 6 7.5-6"/>',
+    lock: '<rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
     steps: '<path d="M4 20h4.5v-5H4zM9.75 20h4.5V10h-4.5zM15.5 20H20V4h-4.5z"/>',
   };
   NL.ic = (name, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${IC[name] || ''}</svg>`;
@@ -493,7 +496,7 @@
     if (!tabs || tabs.dataset.liquid) return; tabs.dataset.liquid = '1';
     tabs.insertAdjacentHTML('afterbegin', '<i class="lens" aria-hidden="true"></i>');
     const lens = tabs.querySelector('.lens');
-    const items = () => [...tabs.querySelectorAll('a[data-t],button[data-t]')];
+    const items = () => [...tabs.querySelectorAll('a[data-t],button[data-t]')].filter(a => getComputedStyle(a).display !== 'none');   // Settings is only in the wide menu
     let LW = 72, LH = 56;
     // wide screens turn the bar into a vertical rail on the left (common.css); the lens then travels up and down
     const vert = () => getComputedStyle(tabs).flexDirection === 'column';
@@ -707,7 +710,7 @@
     const fine = () => matchMedia('(hover:hover) and (pointer:fine)').matches;
     const wide = () => innerWidth >= 1024;
     const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
-    const TIP = { studio: ['Grammar Studio', 'G S'], grammar: ['Grammar', 'G G'], tools: ['Tools', ''], today: ['Home', 'G H'], home: ['Home', 'G H'], scores: ['Scores', ''], more: ['Account', ''], course: ['Course map', 'G C'], book: [window.LEVEL && LEVEL.book === '#/g3' ? 'Reading' : 'Science', 'G R'] };
+    const TIP = { studio: ['Grammar Studio', 'G S'], grammar: ['Grammar', 'G G'], tools: ['Tools', ''], today: ['Home', 'G H'], home: ['Home', 'G H'], scores: ['Scores', ''], more: ['Account', ''], settings: ['Settings', ''], course: ['Course map', 'G C'], book: [window.LEVEL && LEVEL.book === '#/g3' ? 'Reading' : 'Science', 'G R'] };
     function sidebar() {
       const tabs = document.getElementById('tabs'); if (!tabs || tabs.querySelector('.nl-sb')) return;
       const onIndex = typeof window.openSearch === 'function';

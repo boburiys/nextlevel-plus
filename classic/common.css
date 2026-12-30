@@ -1815,3 +1815,10 @@ button.hc{border:0;font:inherit;cursor:pointer}
 html.nl-guest #app{padding-top:52px}
 html.nl-guest .crit{cursor:default}
 .usr-h{margin:14px 4px 8px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+
+/* Settings has its own entry in the wide menu; the phone bar is full, so there it sits next to Account at the top of the page (account.js) */
+@media (max-width:1023.98px){.tabs a[data-t=settings]{display:none!important}}
+/* five levels on a phone: two rows of level names, and each group's levels under its name */
+@media (max-width:700px){#seaSeg{display:grid;grid-template-columns:repeat(3,1fr)}#lvSeg{display:grid;grid-template-columns:repeat(6,1fr)}#lvSeg button{grid-column:span 2;padding:9px 2px}#lvSeg button:nth-child(n+4){grid-column:span 3}
+  .lvgroups .srow{flex-direction:column;align-items:stretch;gap:6px;margin-bottom:12px}.lvgroups .seg.sm{width:100%}.lvgroups .seg.sm button{min-height:44px}}
+@media (min-width:701px){.lvgroups .seg.sm{width:300px}}

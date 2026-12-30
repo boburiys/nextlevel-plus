@@ -28,6 +28,14 @@ const NL_CLOUD = { url: 'https://bedgwptketlduqyfcaqw.supabase.co', key: 'sb_pub
   window.SYNC = { on: ON, get user() { return user; }, get state() { return state; }, get last() { return lastSync; }, get school() { return school; }, get schoolChecked() { return schoolChecked; }, listen: f => (listeners.add(f), () => listeners.delete(f)) };
   if (!ON) return;
 
+  /* Links from account emails (new password, new email) come back with #access_token=… or #error=…. The keys leave the address bar at once.
+     A password link is used in a client of its own, so it can never swap the account this device syncs with. */
+  let mailLink = null;
+  { const h = location.hash; if (/^#(access_token|error|message)=/.test(h)) { const q = new URLSearchParams(h.slice(1)); mailLink = { type: q.get('error') ? 'error' : q.get('type') || 'done', at: q.get('access_token'), rt: q.get('refresh_token') }; history.replaceState(null, '', location.pathname + '#/more'); } }
+  const side = () => window.supabase.createClient(NL_CLOUD.url, NL_CLOUD.key, { auth: { storageKey: 'nl-side', persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
+  const checkPassword = async pw => { const c = side(), { error } = await c.auth.signInWithPassword({ email: user.email, password: pw }); if (error) throw new Error(error.code === 'invalid_credentials' ? "That's not your current password." : error.message); return c; };
+  const backTo = () => location.origin + location.pathname;
+
   const sb = window.supabase.createClient(NL_CLOUD.url, NL_CLOUD.key, { auth: { storageKey: 'nl.sb.auth', persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
   SYNC.sb = sb;
 
@@ -148,7 +156,27 @@ const NL_CLOUD = { url: 'https://bedgwptketlduqyfcaqw.supabase.co', key: 'sb_pub
       setOwner(data.user.id, here); return data; },
     async signUp(email, password) { const { data, error } = await sb.auth.signUp({ email, password }); if (error) throw error; if (!data.session) throw new Error('Check your email to confirm, then sign in.'); return data; },
     async signOut() { await push().catch(() => {}); await sb.auth.signOut(); _del.call(localStorage, META); user = null; school = null; setState('off'); },
-    async resetPassword(email) { const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname }); if (error) throw error; },
+    async resetPassword(email) { const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: backTo() }); if (error) throw error; },
+    /* account management: the password is always checked first, so an unlocked phone is not enough */
+    takeMailLink() { const l = mailLink; mailLink = null; return l; },
+    async recover(l) { const c = side(), { data, error } = await c.auth.setSession({ access_token: l.at, refresh_token: l.rt }); if (error || !data.user) throw new Error('This link has expired. Ask for a new one.');
+      return { email: data.user.email, save: async pw => { const { error } = await c.auth.updateUser({ password: pw }); if (error) throw error; } }; },
+    async changePassword(now, next, others) { const c = await checkPassword(now), { error } = await c.auth.updateUser({ password: next }); if (error) throw error; if (others) await this.signOutOthers(); },
+    async changeEmail(now, email) { const c = await checkPassword(now), { data, error } = await c.auth.updateUser({ email }, { emailRedirectTo: backTo() }); if (error) throw error;
+      user = data.user || user; emit(); if (user.email === email) sb.auth.refreshSession(); return user.email === email; },
+    async signOutOthers() { const { error } = await sb.auth.signOut({ scope: 'others' }); if (error) throw error; },
+    async refreshUser() { if (!user) return; const { data } = await sb.auth.getUser(); if (data && data.user && user && data.user.id === user.id) { user = data.user; emit(); } },
+    /* what the account holds: read back from the cloud, not guessed from this device */
+    async cloudInfo() { const { data, error } = await sb.from('states').select('key,data,updated_at').eq('user_id', user.id); if (error) throw error;
+      const cs = data.find(r => r.key === 'classScore'); let g = []; try { g = JSON.parse(cs.data).groups.filter(x => x.id !== 'demo-group'); } catch (e) {}
+      return { groups: g.length, students: g.reduce((n, x) => n + (x.students || []).filter(s => s.active !== false).length, 0), classes: g.reduce((n, x) => n + (x.sessions || []).length, 0), at: Math.max(0, ...data.map(r => Date.parse(r.updated_at))) }; },
+    /* removes the cloud copy only: this device keeps everything. Syncing stops first, so nothing goes back up. */
+    async deleteCloud(now) { await checkPassword(now); const id = user.id; paused = true; clearTimeout(pushT); clearTimeout(sumT);
+      try { for (const t of ['summaries', 'states']) { const { error } = await sb.from(t).delete().eq('user_id', id); if (error) throw error; }
+        const { data: left, error } = await sb.from('states').select('key').eq('user_id', id); if (error) throw error; if (left.length) throw new Error('Some of it is still there. Try again.');
+        await sb.from('profiles').upsert({ id, name: '', levels: [], groups: 0 });
+        const { error: e2 } = await sb.auth.signOut({ scope: 'global' }); if (e2) await sb.auth.signOut({ scope: 'local' });
+        _del.call(localStorage, META); user = null; school = null; setState('off'); } finally { paused = false; } },
     pause() { paused = true; clearTimeout(pushT); clearTimeout(sumT); },   // a teacher-slot switch is under way: nothing goes up or down
     sync: () => pull(false), push, publishCard, loadSchool, joinPending,
     async createSchool(name) { const { data, error } = await sb.rpc('create_school', { school_name: name }); if (error) throw error; await publishCard(); await loadSchool(); return data; },
@@ -186,36 +214,9 @@ const NL_CLOUD = { url: 'https://bedgwptketlduqyfcaqw.supabase.co', key: 'sb_pub
   if (sessionStorage.getItem('nl.syncToast')) { sessionStorage.removeItem('nl.syncToast'); setTimeout(() => typeof toast === 'function' && toast('Updated from your other device'), 900); }
 })();
 
-/* ---------- UI (index.html only): account card on More, Teachers page ---------- */
+/* ---------- UI (index.html only): sign-in and Teachers page. The Account page itself is in account.js ---------- */
 const czAgo = t => { if (!t) return 'never'; const s = (Date.now() - (typeof t === 'number' ? t : Date.parse(t))) / 1000;
   return s < 60 ? 'just now' : s < 3600 ? `${Math.floor(s / 60)} min ago` : s < 86400 ? `${Math.floor(s / 3600)} h ago` : `${Math.floor(s / 86400)} d ago`; };
-function accountCardHTML() {
-  if (!SYNC.on) return '';
-  const u = SYNC.user, sc = SYNC.school;
-  if (!u) return `<h3>Account & sync</h3><div class="card cz-acc"><div class="cz-row"><span class="cz-ic">${NL.ic('up')}</span><div><b>Sign in to sync</b><span>Your groups, scores and plans on every phone and laptop, and your school's teacher list.</span></div></div>
-    <button class="btn" id="czIn">${NL.ic('key')} Sign in or create an account</button></div>`;
-  const st = { saving: 'Syncing…', error: "Couldn't sync. It tries again by itself.", ok: `Synced ${czAgo(SYNC.last)}`, off: '' }[SYNC.state] || '';
-  return `<h3>Account & sync</h3><div class="card cz-acc"><div class="cz-row"><span class="cz-ic cz-${SYNC.state}">${NL.ic(SYNC.state === 'error' ? 'warn' : 'check')}</span><div><b>${esc(u.email)}</b><span id="czSt">${st}</span></div><button class="lnk" id="czNow">Sync now</button></div>
-    ${sc ? `<a class="cz-row cz-link" href="#/teachers"><span class="cz-ic">${NL.ic('users')}</span><div><b>${esc(sc.name)}</b><span>Teachers · code ${esc(sc.code)}${sc.isAdmin ? ' · you are the admin' : ''}</span></div><span class="cz-chev">›</span></a>`
-      : `<div class="row2"><button class="btn ghost" id="czJoin">${NL.ic('users')} Join my school</button><button class="btn ghost" id="czNew">${NL.ic('plus')} Create a school</button></div>`}
-    <button class="btn ghost" id="czOut">Sign out</button></div>`;
-}
-function bindAccountCard() {
-  if (!SYNC.on) return;
-  const off = SYNC.listen(() => { const s = $('#czSt'); if (s && location.hash.startsWith('#/more')) { const card = document.querySelector('.cz-acc'); if (card) { const h = accountCardHTML(); const t = document.createElement('div'); t.innerHTML = h; card.replaceWith(t.querySelector('.cz-acc')); bindAccountCard._b(); } } });
-  const prev = pageCleanup; pageCleanup = () => { off(); prev && prev(); };
-  bindAccountCard._b();
-}
-bindAccountCard._b = () => {
-  const on = (id, f) => { const b = $(id); if (b) b.onclick = f; };
-  on('#czIn', signInSheet);
-  on('#czNow', async () => { await SYNC.sync(); await SYNC.push(); toast('Synced'); });
-  on('#czOut', () => ask('Sign out?', 'Your data stays on this device. It stops syncing until you sign in again.', 'Sign out', async () => { await SYNC.signOut(); route(); }));
-  on('#czJoin', joinSheet);
-  on('#czNew', () => sheet(`<h4>Create a school</h4><p class="muted" style="margin-bottom:10px">You become the admin: you see every teacher's progress summary. Teachers see each other's cards only, never each other's data.</p>
-    <label class="f">School name</label><input type="text" id="czSn" placeholder="e.g. Next Level Academy"><button class="btn" id="czS">${NL.ic('check')} Create and get the code</button>`, (el, close) => {
-    $('#czS', el).onclick = async () => { try { const code = await SYNC.createSchool($('#czSn', el).value); close(); toast(`School created. Code ${code}`); location.hash = '#/teachers'; } catch (e) { toast(e.message || "Couldn't create it"); } }; }));
-};
 function joinSheet() {
   sheet(`<h4>Join your school</h4><p class="muted" style="margin-bottom:10px">Ask the teacher who set it up for the code. It looks like NL-4F2A9.</p>
     <input type="text" id="czCode" placeholder="NL-…" autocapitalize="characters" autocomplete="off"><button class="btn" id="czJ">${NL.ic('check')} Join</button>`, (el, close) => {
@@ -295,7 +296,7 @@ async function renderTeachers(quiet) {
         <div class="cz-up">Updated ${czAgo(sums[p.id].updated_at)}</div></div>` : ''}</div>`; };
   app.innerHTML = `<div class="top"><a class="ibtn" href="#/more" aria-label="Back">‹</a><h1>Teachers<small>${esc(sc.name)} · ${list.length} teacher${list.length === 1 ? '' : 's'}</small></h1></div>
     <button class="card cz-code" id="czCopy"><span>${NL.ic('users')}</span><div><b>Invite a colleague</b><span>Send them the link: it opens sign-up with your code <b class="cz-c">${esc(sc.code)}</b> filled in</span></div><span class="lnk">Copy</span></button>
-    ${sc.isAdmin ? `<p class="muted cz-note">You're the admin, so you see each teacher's progress. Teachers see only the cards: name, levels and number of groups. Nobody sees anyone's students or scores.</p>` : `<p class="muted cz-note">You see colleagues' cards only. Their groups, students and scores stay private.</p>`}
+    ${sc.isAdmin ? `<p class="muted cz-note">You're the admin, so you see each teacher's progress. You can also open a colleague's groups and scores, read only, from your picture on Home. Teachers see only the cards: name, levels and number of groups.</p>` : `<p class="muted cz-note">You see colleagues' cards only. The school admin can open each teacher's groups and scores, read only.</p>`}
     <div class="cz-list">${list.map(card).join('')}</div>
     <button class="btn ghost" id="czLeave" style="margin-top:16px">Leave ${esc(sc.name)}</button>`;
   $('#czCopy').onclick = () => { const t = `Join ${sc.name} on Next Level. Open this link, create your account and you're in:\n${location.origin + location.pathname}#/join/${sc.code}`;

@@ -79,3 +79,4 @@ body[data-page=home] #view,body[data-page=course][data-sub=map] #view,.home{poin
 @media (max-width:640px){a.row::before{inset:2px -8px}}
 @media (prefers-reduced-motion:reduce){#lvM{animation:none}a.row .g,a.row::before,.turn a,.turn a svg,.lv h1 svg{transition:none}a.row:hover .g,.turn a:hover,.turn a:hover svg{translate:none!important}}
 @media (max-width:480px){.lv h1{font-size:var(--t28)}.lv h1 svg{width:22px;height:22px}}
+@media (max-width:899.98px){#who .setb{display:none}}

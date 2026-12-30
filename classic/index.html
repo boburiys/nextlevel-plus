@@ -290,6 +290,7 @@ a.strip{text-decoration:none;color:inherit}
   <a href="#/ts" data-t="ts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 3.5h5M10.5 3.5v5.2L5.2 18a1.8 1.8 0 0 0 1.6 2.6h10.4a1.8 1.8 0 0 0 1.6-2.6l-5.3-9.3V3.5"/><path d="M7.6 14.5h8.8"/></svg>Test</a>
   <a href="scores.html" data-t="scores"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.3 2.4 2.4 4.7-5"/></svg>Scores</a>
   <a href="#/more" data-t="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.6 7-5.6s6.2 2 7 5.6"/></svg>Account</a>
+  <a href="#/settings" data-t="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17.5 7H20M4 17h2.500M11 17h9"/><circle cx="15.200" cy="7" r="2.300"/><circle cx="8.800" cy="17" r="2.300"/></svg>Settings</a>
 </nav></div>
 
 <script src="common.js"></script>
@@ -329,6 +330,7 @@ a.strip{text-decoration:none;color:inherit}
 <script src="tick.js"></script>
 <script src="vendor/supabase.js"></script>
 <script src="sync.js"></script>
+<script src="account.js"></script>
 <script src="feedback.js"></script>
 <script src="ts-rules.js"></script>
 <script src="teststudio.js"></script>
@@ -408,7 +410,7 @@ function levelSheet() {
     <div class="lvcards">${Object.entries(LEVEL.all).map(([id, L]) => { const st = lvStats(id);
       return `<button class="lvcard ${id === LEVEL.id ? 'on' : ''}" data-lv="${id}"><span class="lvn">${esc(L.grade)}</span><span class="lvt"><b>${esc(L.name)}</b><span>${esc(L.book)}</span>
         <span class="lvm">${st.gs.length ? st.gs.map(g => esc(g.name)).join(', ') : 'No groups yet'} · ${st.taughtN} classes taught</span></span>${id === LEVEL.id ? NL.ic('check') : '›'}</button>`; }).join('')}</div>
-    <a class="btn ghost" href="#/more" data-close>Move groups between levels</a><button class="btn ghost" data-close>Close</button>`,
+    <a class="btn ghost" href="#/settings" data-close>Move groups between levels</a><button class="btn ghost" data-close>Close</button>`,
   (el, close) => el.querySelectorAll('[data-lv]').forEach(b => b.onclick = () => { close(); switchLevel(b.dataset.lv); }));
 }
 function bindLv() {}   // the L1/L2 pill works on every page through one click listener
@@ -624,12 +626,12 @@ function route() {
   document.documentElement.classList.remove('live-on');
   if (gateOn) setTimeout(gate.open, /^#\/(unit|course)/.test(location.hash) ? 2200 : 250);   // never leave the clouds up
   const [, page = '', arg = ''] = (location.hash || '#/').split('/');
-  const tab = { '': 'today', insights: 'tools', sheet: 'tools', keys: 'more', month: 'tools', words: 'tools', board: 'tools', slides: 'tools', wrap: 'tools', quiz: 'tools', tests: 'tools', docs: 'tools', tick: 'tools', teachers: 'more', join: 'more', ts: 'ts', sci: LEVEL.book === '#/sci' ? 'book' : 'today', g3: LEVEL.book === '#/g3' ? 'book' : 'today', live: 'today', week: 'tools', tools: 'tools', toolbox: 'tools', report: 'tools', planner: 'tools', course: 'today', unit: 'today', lesson: 'today', edit: 'today', print: 'today', more: 'more', bank: 'tools', grammar: LEVEL.book ? 'today' : 'grammar', studio: 'studio' }[page] || 'today';
+  const tab = { '': 'today', insights: 'tools', sheet: 'tools', keys: matchMedia('(min-width:1024px)').matches ? 'settings' : 'more', month: 'tools', words: 'tools', board: 'tools', slides: 'tools', wrap: 'tools', quiz: 'tools', tests: 'tools', docs: 'tools', tick: 'tools', teachers: 'more', join: 'more', ts: 'ts', sci: LEVEL.book === '#/sci' ? 'book' : 'today', g3: LEVEL.book === '#/g3' ? 'book' : 'today', live: 'today', week: 'tools', tools: 'tools', toolbox: 'tools', report: 'tools', planner: 'tools', course: 'today', unit: 'today', lesson: 'today', edit: 'today', print: 'today', more: 'more', settings: matchMedia('(min-width:1024px)').matches ? 'settings' : 'more', bank: 'tools', grammar: LEVEL.book ? 'today' : 'grammar', studio: 'studio' }[page] || 'today';
   document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('on', a.dataset.t === tab));
   if (!ITEMS.length && ['ts', 'studio', 'grammar', 'quiz', 'words', 'deck', 'slides', 'wrap', 'board', 'sheet', 'print'].includes(page)) return renderToolbox();   // Kids 2 has no lessons yet
   ({ '': renderToday, course: renderCourse, unit: () => renderUnit(arg), lesson: () => renderLesson(decodeURIComponent(arg)), edit: () => renderEdit(decodeURIComponent(arg)),
      live: () => renderLive(decodeURIComponent(arg), decodeURIComponent((location.hash.split('/')[3]) || '')),
-     print: () => renderPrint(decodeURIComponent(arg)), planner: () => renderPlanner(arg), toolbox: renderToolbox, slides: () => renderSlides(decodeURIComponent(arg)), wrap: () => renderWrap(decodeURIComponent(arg)), week: () => renderWeek(arg), month: () => renderMonth(arg), tools: () => renderTools(arg), report: () => renderReport(arg), board: () => renderBoard(decodeURIComponent(arg)), quiz: renderQuiz, insights: renderInsights, sheet: () => renderSheet(decodeURIComponent(arg)), keys: () => { renderMore(); setTimeout(keysSheet, 50); }, tests: () => renderTests(decodeURIComponent(arg)), docs: () => renderDocs(decodeURIComponent(arg)), tick: renderTick, words: () => renderWords(decodeURIComponent(arg)), more: () => { renderMore(); bindAccountCard(); }, teachers: renderTeachers, join: () => renderJoin(decodeURIComponent(arg)), ts: () => renderTS(decodeURIComponent(arg), (location.hash.split('/')[3]) || ''), sci: () => renderSci(decodeURIComponent(arg), (location.hash.split('/')[3]) || ''), g3: () => renderSci(decodeURIComponent(arg), (location.hash.split('/')[3]) || '', 'g3'), bank: () => renderBank(decodeURIComponent(arg)), grammar: () => renderGrammar(decodeURIComponent(arg)), studio: () => arg ? renderStudio(app, decodeURIComponent(arg)) : renderStudioTab(), deck: () => renderDeck(app, decodeURIComponent(arg)) }[page] || renderToday)();
+     print: () => renderPrint(decodeURIComponent(arg)), planner: () => renderPlanner(arg), toolbox: renderToolbox, slides: () => renderSlides(decodeURIComponent(arg)), wrap: () => renderWrap(decodeURIComponent(arg)), week: () => renderWeek(arg), month: () => renderMonth(arg), tools: () => renderTools(arg), report: () => renderReport(arg), board: () => renderBoard(decodeURIComponent(arg)), quiz: renderQuiz, insights: renderInsights, sheet: () => renderSheet(decodeURIComponent(arg)), keys: () => { renderSettings(); setTimeout(keysSheet, 50); }, tests: () => renderTests(decodeURIComponent(arg)), docs: () => renderDocs(decodeURIComponent(arg)), tick: renderTick, words: () => renderWords(decodeURIComponent(arg)), more: renderAccount, settings: renderSettings, teachers: renderTeachers, join: () => renderJoin(decodeURIComponent(arg)), ts: () => renderTS(decodeURIComponent(arg), (location.hash.split('/')[3]) || ''), sci: () => renderSci(decodeURIComponent(arg), (location.hash.split('/')[3]) || ''), g3: () => renderSci(decodeURIComponent(arg), (location.hash.split('/')[3]) || '', 'g3'), bank: () => renderBank(decodeURIComponent(arg)), grammar: () => renderGrammar(decodeURIComponent(arg)), studio: () => arg ? renderStudio(app, decodeURIComponent(arg)) : renderStudioTab(), deck: () => renderDeck(app, decodeURIComponent(arg)) }[page] || renderToday)();
 }
 let enterT;
 function animateIn() {   // entrance animation only on navigation, never on re-renders after a tap
@@ -1155,6 +1157,8 @@ function searchIndex() {
   act('Tests', 'Unit tests and marks', '#/tests', 'ruler', 'exam marks grades gradebook');
   act('Weekly report', 'A picture to share', '#/report', 'up', 'parents admin share summary');
   act(isDark() ? 'Day mode' : 'Night mode', 'Switch the theme', '!theme', isDark() ? 'sun' : 'moon', 'dark light theme');
+  act('Account', 'Sign-in, password, school', '#/more', 'users', 'account email password sign out profile school pin');
+  act('Settings', 'Level, look, sound, covers', '#/settings', 'gear', 'settings preferences music theme level season appearance');
   act('Back up everything', 'Plans + scores file', '#/more', 'down', 'backup export restore');
   ITEMS.forEach(i => out.push({ k: 'Lessons', t: `${label(i)} ${i.review ? '' : i.t}`.trim(), sub: `Unit ${i.unit.n} · ${[i.g, i.v].filter(Boolean).join(' · ')}`, href: '#/lesson/' + i.c, ic: 'book', uh: hue(i.unit.n),
     txt: [i.c, i.t, i.g, i.v, i.pr, i.s, i.unit.t, ...(db.plans[i.c] ? FIELDS.map(([f]) => db.plans[i.c][f] || '') : []), ...((db.plans[i.c] || {}).steps || []).map(x => x.t)].join(' ').toLowerCase() }));
@@ -1688,7 +1692,7 @@ const GUIDE = [
   { sel: '#tabs a[data-t=grammar],.hb-gram', t: 'Grammar guide', d: 'Teacher notes for every grammar point: form, use, typical mistakes and concept questions.' },
   { sel: '#tabs a[data-t=tools]', t: 'Class tools', d: 'Fair name picker, balanced teams, a big timer, board slides, a team quiz, words and tests.' },
   { sel: '#tabs a[data-t=scores]', t: 'Scores', d: 'Score a class in seconds: homework, participation, notes and materials. Swipe a name for absent or late.' },
-  { sel: '#tabs a[data-t=more]', t: 'Account', d: 'Your sign-in, your school and teachers, backups, planners, the timetable, music and print styles. You can replay this tour there too.' },
+  { sel: '#tabs a[data-t=more]', t: 'Account', d: 'Your sign-in, password, school and backups. Level, look, sound and this tour are in Settings, next to it.' },
   { t: 'You are ready', d: 'That is the whole app. Start with your first class, and have a great lesson.', last: true },
 ];
 function tour(force) {
@@ -2619,9 +2623,10 @@ function userSheet(id) {
     const go = async el => { const pin = el && $('#upP', el) ? $('#upP', el).value : '';
       if (!(await USERS.checkPin(id, pin))) { toast('Wrong PIN'); return; }
       toast('Switching…'); try { await USERS.switchTo(id); } catch (e) { toast("Couldn't switch. Nothing was changed."); } };
-    sheet(`<h4>Switch to ${esc(u.name || 'Me')}?</h4><p class="muted">Your data is saved and waits for you here. Switch back any time from More → Users.</p>
+    sheet(`<h4>Switch to ${esc(u.name || 'Me')}?</h4><p class="muted">Your data is saved and waits for you here. Switch back any time from Account.</p>
       ${u.pin ? '<label class="f">PIN</label><input type="password" inputmode="numeric" id="upP" maxlength="8" autocomplete="off">' : ''}
-      <button class="btn" id="upGo">${NL.ic('users')} Switch</button><button class="btn ghost" data-close>Cancel</button>`, (el, close) => {
+      <button class="btn" id="upGo">${NL.ic('users')} Switch</button><button class="btn ghost" data-close>Cancel</button><button class="lnk ac-red" id="upRm">Remove from this device</button>`, (el, close) => {
+      $('#upRm', el).onclick = async () => { if (!(await USERS.checkPin(id, $('#upP', el) ? $('#upP', el).value : ''))) return toast(u.pin ? 'Type their PIN first' : 'Wrong PIN'); close(); setTimeout(() => removeTeacher(u), 240); };
       $('#upGo', el).onclick = () => go(el); const p = $('#upP', el); if (p) { setTimeout(() => p.focus(), 250); p.onkeydown = e => { if (e.key === 'Enter') go(el); }; } });
     return;
   }
@@ -2633,25 +2638,13 @@ function userSheet(id) {
     let av = USERS.pose(u); el.querySelectorAll('#upAv [data-av]').forEach(b => b.onclick = () => { av = +b.dataset.av; el.querySelectorAll('#upAv .on').forEach(x => x.classList.remove('on')); b.classList.add('on'); });
     $('#upOk', el).onclick = async () => { USERS.rename(id, $('#upN', el).value); USERS.setAvatar(id, av); const ub = $('#uBtn'); if (ub) ub.innerHTML = USERS.avatar(USERS.active()); const pin = $('#upPin', el).value.trim();
       if (pin) { if (!/^\d{4,8}$/.test(pin)) { toast('PIN: 4 to 8 digits'); return; } await USERS.setPin(id, pin); }
-      close(); toast('Saved'); renderMore(); };
-    const np = $('#upNoPin', el); if (np) np.onclick = async () => { await USERS.setPin(id, ''); close(); toast('PIN off'); renderMore(); }; });
+      close(); toast('Saved'); if (window.SYNC && SYNC.user) SYNC.publishCard(); route(); };
+    const np = $('#upNoPin', el); if (np) np.onclick = async () => { await USERS.setPin(id, ''); close(); toast('PIN off'); route(); }; });
 }
-function renderMore() {
+function renderSettings() {
   const au = NL.cfg();
-  const planned = ITEMS.filter(i => hasPlan(i.c)).length;
-  app.innerHTML = `<div class="top"><h1>Account</h1></div>
-    ${accountCardHTML()}
-    <div class="moregrid"><a class="card" style="display:block;text-decoration:none" href="#/bank"><b>Hooks & energizers</b><div class="sub">${(window.BANK || []).length} games and starters as envelope cards</div></a>
-    <a class="card" style="display:block;text-decoration:none" href="#/keys"><b>Keyboard shortcuts</b><div class="sub">On a laptop: press ? anywhere</div></a>
-    <a class="card" style="display:block;text-decoration:none" href="#/tests"><b>Tests</b><div class="sub">Unit tests and quizzes: marks, average, who passed, histogram, CSV</div></a>
-    <a class="card" style="display:block;text-decoration:none" href="#/report"><b>Weekly report</b><div class="sub">Classes, average, attendance and stars per group, as a picture to share</div></a>
-    <a class="card" style="display:block;text-decoration:none" href="#/planner"><b>Planners</b><div class="sub">Weekly and monthly planners that fill themselves in, your own paper templates</div></a>
-    <a class="card" style="display:block;text-decoration:none" href="#/week"><b>Timetable</b><div class="sub">Class days and times, cancelled days, when each group finishes the book</div></a>
-    <a class="card" style="display:block;text-decoration:none" href="scores.html"><b>Scores</b><div class="sub">Groups, students, H · HA · P · NT · M, history and stats</div></a></div>
-    <h3>Users</h3>
-    <div class="card usr">${USERS.all().map(u => `<button class="usr-r${u.id === USERS.active().id ? ' on' : ''}" data-u="${u.id}"><span class="usr-a" style="background:${USERS.color(u.id)}">${USERS.avatar(u)}</span><span class="usr-n"><b>${esc(u.name || 'Me')}</b><span>${u.id === USERS.active().id ? 'Using now' : 'Tap to switch'}${u.pin ? ' · PIN' : ''}</span></span>${u.id === USERS.active().id ? `<span class="usr-k">${NL.ic('edit')}</span>` : `<span class="usr-k">${NL.ic('users')}</span>`}</button>`).join('')}
-      <button class="btn ghost" id="usrAdd">${NL.ic('plus')} Add a teacher</button>
-      <div class="hint">Share this device with colleagues: each teacher gets their own groups, plans, scores and planners. A PIN keeps your part private. On their own phone or laptop, colleagues just open the same link.</div></div>
+  app.innerHTML = `<div class="top"><h1>Settings</h1></div>
+    ${acTabs('settings')}
     <h3>Course level</h3>
     <div class="card"><div class="seg" id="lvSeg">${Object.entries(LEVEL.all).map(([id, L]) => `<button data-lv="${id}" class="${id === LEVEL.id ? 'on' : ''}">${esc(L.name)}</button>`).join('')}</div>
       ${(() => { const all = (scoreDb().groups || []).filter(g => g.id !== 'demo-group'); return all.length ? `<div class="lvgroups">${all.map(g => `<div class="srow"><b>${esc(g.name)}</b><div class="seg sm" data-g="${esc(g.id)}">${Object.keys(LEVEL.all).map(id => `<button data-v="${id}" class="${LEVEL.of(g) === id ? 'on' : ''}">${esc(LEVEL.all[id].grade)}</button>`).join('')}</div></div>`).join('')}</div>` : ''; })()}
@@ -2683,22 +2676,12 @@ function renderMore() {
     <div class="card"><p class="sub" style="margin-top:0" id="covInfo">Your own pictures on the Bank books. They stay on this device only, never uploaded.</p>
       <button class="btn" id="covPick">${NL.ic('image')} Choose pictures</button><input type="file" id="covF" accept="image/*" multiple class="hidden">
       <div style="height:8px"></div><button class="btn ghost" id="covClear">Remove covers</button></div>
-    <h3>Backup</h3>
-    <div class="card"><p class="sub" style="margin-top:0">${storeLine()} You have ${planned} plans. Back up now and then, especially before clearing browser data.</p>
-      <button class="btn" id="exp">⬇︎ Download backup (plans + scores)</button><div style="height:8px"></div>
-      <button class="btn ghost" id="imp">${NL.ic('up')} Restore from backup</button><button class="btn ghost" id="tmach">${NL.ic('later')} Time machine · daily snapshots</button><input type="file" id="impF" accept="application/json,.json" class="hidden"></div>
+    <a class="linkbtn" href="#/keys">${NL.ic('bolt')} Keyboard shortcuts</a>
     <button class="linkbtn" id="tourB">${NL.ic('play')} Show me around · the guided tour</button>
     <button class="linkbtn" id="wnB">${NL.ic('star')} What's new in ${NL.version}</button>
     <p class="sub" style="text-align:center;margin-top:8px">Next Level ${NL.version} · ${esc(C.book)}</p>`;
   $('#wnB').onclick = () => whatsNew(true);
   $('#tourB').onclick = () => tour(true);
-  app.querySelectorAll('.usr-r').forEach(b => b.onclick = () => userSheet(b.dataset.u));
-  $('#usrAdd').onclick = () => sheet(`<h4>Add a teacher</h4><p class="muted">They start with an empty app: their own groups, plans and settings. Yours stay safe.</p>
-    <label class="f">Name</label><input type="text" id="unN" placeholder="e.g. Kobuljon" maxlength="40"><button class="btn" id="unOk">${NL.ic('plus')} Add</button><button class="btn ghost" data-close>Cancel</button>`, (el, close) => {
-    if (!USERS.active().name) $('#unN', el).insertAdjacentHTML('beforebegin', `<label class="f">Your name (so you can tell who is who)</label><input type="text" id="unMe" maxlength="40">`);
-    $('#unOk', el).onclick = () => { const n = $('#unN', el).value.trim(); if (!n) { $('#unN', el).focus(); return; }
-      const me = $('#unMe', el); if (me && me.value.trim()) USERS.rename(USERS.active().id, me.value);
-      USERS.add(n); close(); NL.sfx('pop'); toast(`${n} added. Tap their name to switch.`); renderMore(); }; });
   app.querySelectorAll('#themeSeg button').forEach(b => b.onclick = () => {
     setTheme(b.dataset.th); app.querySelectorAll('#themeSeg button').forEach(x => x.classList.toggle('on', x === b)); });
   const seg = (id, fn) => app.querySelectorAll(`#${id} button`).forEach(b => b.onclick = () => {
@@ -2725,7 +2708,7 @@ function renderMore() {
     catch (err) { toast('Could not save the pictures'); }
     btn.disabled = false; btn.textContent = 'Choose pictures';
   };
-  $('#covClear').onclick = () => ask('Remove all covers?', 'The books go back to colours. Your pictures in Photos are not touched.', 'Remove', async () => { await Covers.clear(); toast('Covers removed'); renderMore(); }, true);
+  $('#covClear').onclick = () => ask('Remove all covers?', 'The books go back to colours. Your pictures in Photos are not touched.', 'Remove', async () => { await Covers.clear(); toast('Covers removed'); route(); }, true);
   $('#sg').onchange = e => { db.settings.grade = e.target.value.trim() || LEVEL.info.grade; save(); };
   $('#lvSeg').querySelectorAll('button').forEach(b => b.onclick = () => switchLevel(b.dataset.lv));
   app.querySelectorAll('.lvgroups .seg').forEach(sg => sg.querySelectorAll('button').forEach(b => b.onclick = () => {
@@ -2733,26 +2716,7 @@ function renderMore() {
     g.level = b.dataset.v; localStorage.setItem('classScore', JSON.stringify(sd)); NL.haptic();
     sg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); toast(`${g.name} is now in Level ${b.dataset.v}`); }));
   $('#ss').onchange = e => { db.settings.subject = e.target.value.trim() || 'English'; save(); };
-  $('#exp').onclick = doBackup;
-  $('#imp').onclick = () => $('#impF').click();
-  $('#tmach').onclick = async () => { const list = await NL.snaps.list();
-    const sum = x => { let a = {}, b = {}; try { a = JSON.parse(x.nextLevel || '{}'); b = JSON.parse(x.classScore || '{}'); } catch (e) {}
-      const gs = (b.groups || []).filter(g => g.id !== 'demo-group'); return `${gs.length} group${gs.length === 1 ? '' : 's'}${gs.length ? ' (' + gs.map(g => g.name).slice(0, 4).join(', ') + (gs.length > 4 ? '…' : '') + ')' : ''} · ${Object.keys(a.plans || {}).length} plans · ${Object.values(a.progress || {}).reduce((n, p) => n + Object.keys(p).length, 0)} lessons taught · ${(b.groups || []).reduce((n, g) => n + g.sessions.length, 0)} scored classes`; };
-    sheet(`<h4>Time machine</h4><p class="muted">Next Level keeps a copy of everything once a day (the last 14 days), on this device. Restoring saves the current state first, so you can go back again.</p>
-      ${list.length ? `<div class="card snaps">${list.map(x => `<button class="snap" data-k="${x.key}"><span><b>${x.key === 'before-restore' ? 'Just before the last restore' : x.key === 'before-sync' ? 'Just before the last sync from your account' : new Date(x.at).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}</b><span>${new Date(x.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })} · ${sum(x)}</span></span>›</button>`).join('')}</div>` : '<p class="card muted">No snapshots yet. The first one is made today.</p>'}
-      <button class="btn ghost" data-close>Close</button>`, (el, close) => {
-      el.querySelectorAll('.snap').forEach(b => b.onclick = () => { close(); ask('Restore this copy?', 'Everything goes back to how it was then. Your current data is kept as “Just before the last restore”.', 'Restore', async () => {
-        if (await NL.snaps.restore(b.dataset.k)) { toast('Restored'); setTimeout(() => location.reload(), 500); } }); }); });
-  };
-  $('#impF').onchange = async e => {
-    const f = e.target.files[0]; if (!f) return;
-    try {
-      const d = JSON.parse(await f.text()); if (!d.nextLevel) throw 0;
-      ask('Restore this backup?', `Saved ${d.saved ? pretty(d.saved.slice(0, 10)) : '?'}. It replaces all plans${d.classScore ? ' and scores' : ''} on this phone.`, 'Restore', () => {
-        if (d.levels) Object.entries(d.levels).forEach(([k, v]) => { if (k !== KEY) localStorage.setItem(k, JSON.stringify(v)); });
-        db = d.levels ? (d.levels[KEY] || db) : (d.level && d.level !== LEVEL.id ? db : d.nextLevel); if (!d.levels && d.level && d.level !== LEVEL.id) localStorage.setItem(LEVEL.all[d.level].key, JSON.stringify(d.nextLevel)); save(); if (d.classScore) localStorage.setItem('classScore', JSON.stringify(d.classScore)); toast('Restored'); route(); }, true);
-    } catch (err) { toast('That file is not a Next Level backup'); }
-  };
+
 }
 /* ---------- BANK: a 3D deck of activity "sleeves" you scroll through (like records in a crate).
    The window itself scrolls (smoothest on iPhone) with snap points; each frame only the ~15 cards
