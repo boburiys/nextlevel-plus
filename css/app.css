@@ -80,3 +80,17 @@ body[data-page=home] #view,body[data-page=course][data-sub=map] #view,.home{poin
 @media (prefers-reduced-motion:reduce){#lvM{animation:none}a.row .g,a.row::before,.turn a,.turn a svg,.lv h1 svg{transition:none}a.row:hover .g,.turn a:hover,.turn a:hover svg{translate:none!important}}
 @media (max-width:480px){.lv h1{font-size:var(--t28)}.lv h1 svg{width:22px;height:22px}}
 @media (max-width:899.98px){#who .setb{display:none}}
+
+/* Course is a paper map: names lettered like towns, numbers in wax seals, the title on a strip of paper */
+#sky.on{background:var(--bg)}body[data-page=course][data-sub=map] #sky::after{display:none}
+body[data-page=course][data-sub=map] #sky:not(.flat) ~ #view .c-head h1{--p1:#f3e3bd;--p2:#e6cf9b;width:max-content;max-width:100%;padding:4px 18px 6px;margin-left:-8px;color:#3b2110;background:linear-gradient(176deg,var(--p1),var(--p2));border-radius:7px 9px 6px 10px;box-shadow:0 1px 0 #fff6 inset,0 0 0 1px #6b431f66 inset,0 10px 24px -10px #1a0d05b0;font-family:"Iowan Old Style","Palatino Nova",Palatino,"Palatino Linotype","Book Antiqua",Georgia,serif;font-weight:700;letter-spacing:.005em}
+body[data-page=course][data-sub=map] #sky:not(.flat) ~ #view .c-head .lv{width:max-content}body[data-page=course][data-sub=map] #sky:not(.flat) ~ #view .c-head h1 button{white-space:nowrap;color:inherit;font:inherit;letter-spacing:inherit}
+body[data-page=course][data-sub=map] #sky:not(.flat) ~ #view .c-head .up{width:max-content;color:#fff;background:#2a170ce0;border-radius:var(--pill);padding:0 14px 0 8px;margin:0 0 8px -8px}
+#tags:not(.flat) .tag3.u a{padding:0 16px 0 7px;color:#3b2110;background:linear-gradient(176deg,#f7ead0,#ead6a8);border-radius:6px 8px 7px 9px;box-shadow:0 0 0 1px #6b431f70 inset,0 8px 18px -8px #1a0d05b8;font-family:"Iowan Old Style","Palatino Nova",Palatino,"Palatino Linotype","Book Antiqua",Georgia,serif;font-size:var(--t16,16px);font-weight:700}
+#tags:not(.flat) .tag3.u a:hover,#tags:not(.flat) .tag3.u.hot a,#tags:not(.flat) .tag3.u a:focus-visible{background:linear-gradient(176deg,#fff6e0,#f3e2b8)}
+#tags:not(.flat) .tag3.u::after{background:#4a2a14;box-shadow:none}
+#tags:not(.flat) .tag3.u a b{font-family:Onest,system-ui,sans-serif;color:#fff3e0;background:radial-gradient(circle at 36% 30%,#8d7458,#5d452f 70%);box-shadow:0 0 0 2px #4a35224d,0 2px 4px #1a0d0560}
+#tags:not(.flat) .tag3.u.u-done a b{background:radial-gradient(circle at 36% 30%,#4f9a68,#23633d 70%)}
+#tags:not(.flat) .tag3.u.u-now a b{background:radial-gradient(circle at 36% 30%,#df5b3d,#a32a17 70%);box-shadow:0 0 0 2px #a32a1759,0 2px 4px #1a0d0560}
+#tags:not(.flat) .tag3.u.u-next:not(.u-now) a{color:#5a4026}#tags:not(.flat) .tag3.u.u-fog a{opacity:.86}
+@media (max-width:899px){#tags:not(.flat) .tag3.u a{font-size:14px;padding:4px 12px 4px 6px}}

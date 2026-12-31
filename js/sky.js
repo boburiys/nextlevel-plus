@@ -12,7 +12,7 @@ export const Sky = {
   get on() { return box.classList.contains('live') && box.classList.contains('on'); }, get flat() { return low(); }, get world() { return W; },
   /* o: { view: 'map' | 'village', level, units, unit, map, fl, pawn, night, from, pick, hover, frame } → false when there is no 3D */
   async show(o) { cb = o; want = o; box.classList.add('on'); if (low()) { box.classList.add('flat'); return false; } const first = !W; try { await make(o.night); if (want !== o) return true; const wide = innerWidth >= 900; W.scrollMap = o.page === 'course'; W.shift(o.page === 'home' ? (wide ? .2 : 0) : 0, o.page === 'home' ? (wide ? 0 : .02) : wide ? .06 : .02); await W.setLevel(o.level, o.units); if (want !== o) return true;
-      W.night(o.night, first); W.state({ map: o.map || {}, fl: o.fl || {}, pawn: o.pawn || {} }, first); const seen = this.on; W.start();
+      W.night(o.night, first); W.state({ map: o.map || {}, fl: o.fl || {}, pawn: o.pawn || {}, far: o.far }, first); W.chart(o.page === 'course'); const seen = this.on; W.start();
       const go = o.view === 'map' ? W.map(o.unit, { ms: seen ? 1300 : 0, wipe: wipe() }) : W.village(o.unit, { ms: seen ? 1500 : 0, from: o.from, wipe: wipe() }); if (!seen) await go; requestAnimationFrame(() => box.classList.add('live')); if (o.view === 'village') setTimeout(() => want === o && W.prefetch(o.unit + 1), 2500); return true; }
     catch (e) { console.warn('world', e); dead = !W; box.classList.add('flat'); return false; } },
   hide() { want = null; box.classList.remove('on'); W && W.stop(); },
