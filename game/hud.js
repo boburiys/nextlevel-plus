@@ -1,6 +1,8 @@
 // What is on the screen in the game, and what fingers, keys and gamepads say.
 import { HALF } from '../world/chart.js';
-import { CARS, BOATS, PLANES, PEOPLE } from './models.js';
+import { CARS } from './cars.js';
+import { BOATS, PLANES } from './craft.js';
+import { PEOPLE } from './models.js';
 const I = { x: '<path d="M6 6l12 12M18 6 6 18"/>', cars: '<path d="M4 16v-3.500l2-5h12l2 5V16M4 16h16M4 16v2.500h2.500V16M17.500 16v2.500H20V16M6.500 13h11"/>', sound: '<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>', mute: '<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5"/>', horn: '<path d="M4 10v4h3l9 5V5l-9 5zM19 9.500a4 4 0 0 1 0 5"/>', boost: '<path d="M13 3 6 13.500h5L10.500 21 18 10h-5z"/>', drift: '<path d="M5 19c0-5 3-6 7-6s7-2 7-7M5 14c0-3 2-5 5-5"/>', jump: '<path d="M12 19V6M6.500 11 12 5.500l5.500 5.500M6 21h12"/>', cam: '<path d="M4 8h3l1.500-2.500h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.500"/>', star: '<path d="m12 3.500 2.600 5.500 6 .8-4.400 4.200 1.100 6L12 17.100 6.700 20l1.100-6-4.400-4.200 6-.8z"/>', heart: '<path d="M12 20S4 15 4 9.200C4 6.500 6 5 8 5c1.800 0 3.200 1 4 2.500C12.800 6 14.200 5 16 5c2 0 4 1.500 4 4.200C20 15 12 20 12 20z"/>', flag: '<path d="M6 21V4M6 5h11l-2.500 3.500L17 12H6"/>', road: '<path d="M8 4 5 20M16 4l3 16M12 5v2.500M12 11v2.500M12 17v2.500"/>' };
 const svg = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${I[n] || ''}</svg>`, esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export function makeHud({ units, level, D, touch, phone, inp, save, on }) { if (!document.getElementById('gamecss')) document.head.insertAdjacentHTML('beforeend', '<link id="gamecss" rel="stylesheet" href="css/game.css">');
