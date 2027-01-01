@@ -124,4 +124,8 @@ addEventListener('hashchange', route);
 addEventListener('offline', () => toast('You’re offline. Keep working, everything is saved on this device.'));
 (async () => { try { await loadLevel(); } catch (e) { view.innerHTML = `<div class="wrap" style="padding-top:96px"><h1>The lessons didn’t load</h1><p class="soft" style="margin:12px 0 24px">Check the connection and try again. Your own data is safe on this device.</p><button class="btn" onclick="location.reload()">Try again</button></div>`; return; } route(); })();
 
-/* nl-sw */ if ('serviceWorker' in navigator && (!/^(localhost|127\.)/.test(location.hostname) || /[?&]sw\b/.test(location.search))) navigator.serviceWorker.register('sw.js').catch(() => {});
+/* nl-sw */ if ('serviceWorker' in navigator && (!/^(localhost|127\.)/.test(location.hostname) || /[?&]sw\b/.test(location.search))) {
+  // a new version arrived while the app was open: say so, never reload in the middle of a lesson
+  const SW = navigator.serviceWorker, had = !!SW.controller; SW.addEventListener('controllerchange', () => { if (!had || $('#fresh')) return; const d = document.createElement('div'); d.id = 'fresh'; d.setAttribute('role', 'status'); d.innerHTML = '<span>New lessons and updates are ready.</span><button>Show them</button>'; $('button', d).onclick = () => location.reload(); document.body.append(d); });
+  SW.register('sw.js', { updateViaCache: 'none' }).then(r => { let t = Date.now(); document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - t > 6e5) { t = Date.now(); r.update().catch(() => {}); } }); }).catch(() => {});
+}
