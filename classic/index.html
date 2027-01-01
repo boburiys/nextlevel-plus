@@ -312,6 +312,10 @@ a.strip{text-decoration:none;color:inherit}
 <script src="seed4.js"></script>
 <script src="grammar4.js"></script>
 <script src="words4.js"></script>
+<script src="curriculum5.js"></script>
+<script src="seed5.js"></script>
+<script src="grammar5.js"></script>
+<script src="words5.js"></script>
 <script src="level.js"></script>
 <script src="profiles.js"></script>
 <script src="planners.js"></script>
@@ -452,11 +456,11 @@ const C = window.CURRICULUM;
 const ITEMS = [];
 C.units.forEach(u => {
   u.lessons.forEach(l => ITEMS.push({ ...l, unit: u }));
-  ITEMS.push({ c: u.n + 'R', t: `Unit ${u.n} Review`, p: u.review, review: true, unit: u, o: 'Revise the unit + mini test' });
+  if (u.review) ITEMS.push({ c: u.n + 'R', t: `Unit ${u.n} Review`, p: u.review, review: true, unit: u, o: 'Revise the unit + mini test' });
 });
 const item = code => ITEMS.find(i => i.c === code);
 const label = it => it.review ? `${it.unit.n} Review` : it.c;
-const pages = it => it.cafe ? `p.${it.p}–${it.p + 1} + p.${it.unit.writing.p}` : it.review ? `p.${it.p}` : `p.${it.p}–${it.p + 1}`;
+const pages = it => it.cafe ? `p.${it.p}–${it.p + 1} + p.${it.unit.writing.p}` : it.review ? `p.${it.p}` : `p.${it.p}–${it.e || it.p + 1}`;
 
 function taught(gid) { return db.progress[gid] || (db.progress[gid] = {}); }
 /* where a group really is: db.cursor[gid] = the lesson its next class teaches (set by hand when behind or ahead) */
@@ -2166,7 +2170,7 @@ function renderUnit(n) {
   const root = document.documentElement; root.classList.add('board-on', 'unit-on');
   app.innerHTML = `<div class="ufull ${isDark() ? 'night' : ''}" style="--uh:${hue(u.n)}"><div class="usky"></div><div class="vg" id="vg"></div>
     <div class="uf-top"><button class="bd-x" id="ufBack" aria-label="Back to the map">‹</button>
-      <div class="uf-t"><span>Unit ${u.n}</span><b>${esc(u.t)}</b><small>${done} of ${its.length} classes taught · SB p.${u.lessons[0].p}–${u.review}</small></div>
+      <div class="uf-t"><span>Unit ${u.n}</span><b>${esc(u.t)}</b><small>${done} of ${its.length} classes taught · SB p.${u.lessons[0].p}–${u.review || u.lessons[u.lessons.length - 1].e}</small></div>
       <button class="bd-x" id="ufList" aria-label="List of classes">${NL.ic('steps')}</button></div>
     <div class="uf-hint">${matchMedia("(pointer: fine)").matches ? "Click a house to go in · scroll or drag to turn the island" : "Tap a house to go in · drag to turn the island"}</div></div>`;
   let dead = false;

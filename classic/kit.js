@@ -225,7 +225,7 @@ function wrapUnit(n) {
   const taughtBy = groups().map(g => ({ g, t: taught(g.id) }));
   app.innerHTML = `<div class="wrap-pg" style="--uh:${hue(n)}">
     <div class="top"><a class="ibtn" href="#/toolbox" aria-label="Back">‹</a><span class="sp"></span><button class="ibtn" data-wrprint aria-label="Print">${NL.ic('print')}</button><button class="ibtn" data-wrpdf aria-label="Download PDF">${NL.ic('down')}</button><a class="ibtn" href="#/slides/u${n}" aria-label="Unit slides">${NL.ic('screens')}</a><a class="ibtn" href="#/unit/${n}" aria-label="Unit island">${NL.ic('home')}</a></div>
-    <div class="wr-crumb">${esc(db.settings.grade || LEVEL.info.grade)} ${esc(db.settings.subject || 'English')} · ${esc(LEVEL.info.book)} · SB p.${L[0].p}–${u.review + 1}</div>
+    <div class="wr-crumb">${esc(db.settings.grade || LEVEL.info.grade)} ${esc(db.settings.subject || 'English')} · ${esc(LEVEL.info.book)} · SB p.${L[0].p}–${u.review ? u.review + 1 : L[L.length - 1].e}</div>
     <h1 class="wr-h1">Unit ${n} · ${esc(u.t)}</h1>
     <p class="wr-lead">${esc(L.filter(i => !i.review).map(i => i.o).join(' · '))}</p>
     ${sec('The lessons', L.map(i => card(i.review ? 'dark' : i.cafe ? 'peach' : '', `${esc(label(i))}${i.cafe ? ' · Café Hub' : ''}${taughtBy.some(x => x.t[i.c]) ? ' · ✓ taught' : ''}`, esc(i.review ? 'Review + mini test' : i.t), esc(i.o), i.review ? 'w2' : '', `#/wrap/${i.c}`)).join(''))}

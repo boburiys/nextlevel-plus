@@ -178,6 +178,7 @@ label.f{display:block;font-size:12px;color:var(--muted);margin:10px 2px 4px}
 <script src="curriculum2.js"></script>
 <script src="curriculum3.js"></script>
 <script src="curriculum4.js"></script>
+<script src="curriculum5.js"></script>
 <script src="level.js"></script>
 <script src="profiles.js"></script>
 <script src="vendor/supabase.js"></script>
@@ -704,7 +705,7 @@ function newGroupSheet() {
     $('#ngGo', el).onclick = () => {
       const name = $('#ngName', el).value.trim(); if (!name) return $('#ngName', el).focus();
       const g = makeGroup(name, splitNames($('#ngNames', el).value));
-      const lm = name.replace(/_/g, ' ').match(/\b(F1|F2|PT1|PT2)\b/i); if (lm) g.level = { F1: '1', F2: '2', PT1: '3', PT2: '4' }[lm[1].toUpperCase()];   // F2_T_3-5 → level F2
+      const lm = name.replace(/_/g, ' ').match(/\b(F1|F2|PT1|PT2|K2)\b/i); if (lm) g.level = { F1: '1', F2: '2', PT1: '3', PT2: '4', K2: '5' }[lm[1].toUpperCase()];   // F2_T_3-5 → level F2
       db.groups.push(g); db.settings.currentGroupId = g.id; save(); close();
       ui.tab = 'today'; ui.date = today(); render(); toast(`Created ${name}`);
     };

@@ -1,0 +1,6 @@
+// Short plans for Kids 2: what to bring, homework, steps. No answer keys: the code is public.
+window.SEED_5 = { plans: {
+  '5.1': { grade: 'K2', subject: 'English', topic: 'My family', objectives: 'Students say who is who in a family and whose things these are.', materials: 'Student’s Book (p.40, 41 and 45), Workbook (p.29 to 31), audio (5.1 to 5.3, 5.8 and 5.9), a bag for the students’ things, paper for the family trees', hw: 'Workbook p.29, 1. Workbook p.30, 2. Workbook p.31, 6. My family tree with five sentences.', steps: [] },
+  '5.2': { grade: 'K2', subject: 'English', topic: 'I live, I work, I have', objectives: 'Students tell others about their life and ask questions with Do you …?', materials: 'Student’s Book (p.42 to 44), Workbook (p.30 and 31), audio (5.4 to 5.7), small papers for Who am I?', hw: 'Workbook p.30, 3 and 4. Workbook p.31, 5. Five questions for a family member.', steps: [] },
+  '5.3': { grade: 'K2', subject: 'English', topic: 'In a shop', objectives: 'Students ask for things and prices in a shop. They read Chapter 5 of the story.', materials: 'Student’s Book (p.45 to 47), Workbook (p.32 to 34), audio (5.10 and 5.11), real things for the shop, paper for money and prices', hw: 'Workbook p.32, 8 and My family. Workbook p.34, 1 and 2. Learn the words of Module 5.', steps: [] },
+}, routine: [], bank: '' };

@@ -4,7 +4,7 @@ export const LV = {
   2: { key: 'nextLevel.2', book: 'American Language Hub 2', grade: 'F2', name: 'Foundation 2', second: 'science' },
   3: { key: 'nextLevel.3', book: 'American Language Hub 3', grade: 'PT1', name: 'Pre-TOEFL 1', second: 'reading' },
   4: { key: 'nextLevel.4', book: 'American Language Hub 4', grade: 'PT2', name: 'Pre-TOEFL 2' },
-  5: { key: 'nextLevel.5', book: 'Groups and scores, no lessons yet', grade: 'K2', name: 'Kids 2', bare: true },   // bare: a level without a book. Give it data/l5 and drop `bare` when the materials are here
+  5: { key: 'nextLevel.5', book: 'Vocabulary 1 and K2 Workbook', grade: 'K2', name: 'Kids 2', flat: true, start: '5.1' },   // flat: no islands yet, Course opens as a list. start: where a new group begins while Modules 1 to 4 are not written
 };
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { dispatchEvent(new CustomEvent('nl:full')); return false; } };
@@ -35,9 +35,9 @@ const got = {};
 const script = src => got[src] || (got[src] = new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => { delete got[src]; no(new Error(src)); }; document.head.append(s); }));
 export async function loadLevel(id = S.level) {
   S.level = String(id); const suf = id == 1 ? '' : '_' + id, b = `./data/l${id}/`;
-  const bare = LV[id].bare; if (!bare) await Promise.all([script(b + 'curriculum.js'), script(b + 'seed.js')]);
-  S.C = bare ? { book: '', level: LV[id].grade, units: [] } : window['CURRICULUM' + suf]; S.SEED = bare ? {} : window['SEED' + suf]; S.items = []; S.sci = LV[S.level].second === 'science' ? sciItems : [];
-  S.C.units.forEach(u => { u.lessons.forEach(l => S.items.push({ ...l, unit: u })); S.items.push({ c: u.n + 'R', t: `Unit ${u.n} review`, p: u.review, review: true, unit: u, o: 'Revise the unit and take a short test' }); });
+  await Promise.all([script(b + 'curriculum.js'), script(b + 'seed.js')]);
+  S.C = window['CURRICULUM' + suf]; S.SEED = window['SEED' + suf]; S.items = []; S.sci = LV[S.level].second === 'science' ? sciItems : [];
+  S.C.units.forEach(u => { u.lessons.forEach(l => S.items.push({ ...l, unit: u })); if (u.review) S.items.push({ c: u.n + 'R', t: `Unit ${u.n} review`, p: u.review, review: true, unit: u, o: 'Revise the unit and take a short test' }); });
   const old = read(LV[id].key, null); S.db = old && old.version ? old : { version: 2, settings: { grade: LV[id].grade, subject: 'English' }, plans: {}, seeded: [], progress: {} };
 }
 export const loadWords = async () => { const suf = S.level == 1 ? '' : '_' + S.level; await Promise.all([script(`./data/l${S.level}/words.js`), script(`./data/l${S.level}/grammar.js`)]); S.W = window['WORDS' + suf] || {}; S.G = window['GRAMMAR' + suf] || {}; };
@@ -51,7 +51,7 @@ export const hue = n => HUES[(n - 1) % HUES.length];
 export const groups = () => (read('classScore', { groups: [] }).groups || []).filter(g => g.id !== 'demo-group' && String(g.level || '1') === S.level);
 export const groupColor = i => ['#d6452b', '#2f7fc4', '#1f9d55', '#c98306', '#7a5a3a', '#b0427a'][i % 6];
 export const taught = g => (S.db.progress || (S.db.progress = {}))[g] || (S.db.progress[g] = {});
-export function nextFor(g) { const t = taught(g), cur = (S.db.cursor || {})[g]; if (cur && item(cur)) { if (!t[cur]) return item(cur); const k = S.items.findIndex(i => i.c === cur), a = S.items.slice(k + 1).find(i => !t[i.c]); if (a) return a; } return S.items.find(i => !t[i.c]) || null; }
+export function nextFor(g) { const t = taught(g), cur = (S.db.cursor || {})[g] || LV[S.level].start; if (cur && item(cur)) { if (!t[cur]) return item(cur); const k = S.items.findIndex(i => i.c === cur), a = S.items.slice(k + 1).find(i => !t[i.c]); if (a) return a; } return S.items.find(i => !t[i.c]) || null; }
 function named(name) { const n = ' ' + String(name || '').replace(/[_–—]/g, ' ').replace(/\s+/g, ' ') + ' ', d = n.match(/\s(MWF|TTS|M|T)\s/i) || n.match(/\s(Mon(?:days?)?|Tue(?:s|sdays?)?)\s/i), t = n.match(/(\d{1,2})(?::(\d{2}))?\s*-\s*(\d{1,2})(?::\d{2})?\s/); if (!d || !t) return null; let h = +t[1]; if (h >= 1 && h <= 7) h += 12; return h > 23 ? null : { days: /^M/i.test(d[1]) ? [1, 3, 5] : [2, 4, 6], time: String(h).padStart(2, '0') + ':' + (t[2] || '00') }; }
 const sched = g => (S.db.schedule || {})[g.id] || named(g.name);
 export function nextSlot(g, now = new Date()) { const sc = sched(g); if (!sc || !sc.days || !sc.days.length) return null; const doneToday = Object.values(taught(g.id)).some(v => v && v.date === ds(now)); const [h, m] = (sc.time || '14:00').split(':').map(Number);
